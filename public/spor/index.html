@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Onur Recomp Planı</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* VOICE: kararlı koç, kısa ve net; spor defteri gibi
+   IDEA: antrenman kartı / set kutulu çalışma defteri
+   PICTURE: çalışan program — gün sekmeleri, set kutuları, ilerleme çubuğu
+   COLOUR+TYPE: kobalt zemin şeridi, beyaz kağıt, mercan vurgusu; Barlow Condensed + IBM Plex Sans
+   LAYOUT: başlık şeridi → hafta/ekipman kontrolleri → sekmeler → numaralı hareket kartları */
+:root{color-scheme:light dark;
+ --bg:light-dark(#EEF0F3,#0F1217);--paper:light-dark(#FFFFFF,#181C23);--ink:light-dark(#14171D,#E8EBF0);
+ --muted:light-dark(#5B6471,#9AA3B0);--line:light-dark(#D6DBE1,#2B313B);
+ --brand:light-dark(#2141C9,#7C95FF);--brand-ink:light-dark(#FFFFFF,#0C1022);--brand-soft:light-dark(#DFE5FB,#20294A);
+ --hot:light-dark(#D9472B,#FF8A70);--hot-soft:light-dark(#FBE4DE,#3A211B);--ok:light-dark(#1B7A49,#5CCB8F);
+ --fd:"Barlow Condensed","Arial Narrow",sans-serif;--fb:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--fb);overflow-x:clip}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.top{background:var(--brand);color:var(--brand-ink);padding:clamp(24px,4vw,44px) max(5vw,16px) 22px}
+.top h1{font:800 clamp(38px,8vw,60px)/.95 var(--fd);margin:0;text-wrap:balance}
+.top p{margin:8px 0 0;max-width:62ch;opacity:.9}
+.ctrl{display:flex;flex-wrap:wrap;gap:12px 18px;margin-top:18px;align-items:center}
+.seg{display:flex;background:color-mix(in srgb,var(--brand-ink) 16%,transparent);border-radius:10px;padding:3px}
+.seg button{border:0;background:none;padding:8px 14px;min-height:40px;border-radius:8px;font-weight:600;color:var(--brand-ink)}
+.seg button.on{background:var(--brand-ink);color:var(--brand)}
+.wk{display:flex;align-items:center;gap:8px;font-weight:600}
+.wk button{width:40px;height:40px;border-radius:10px;border:0;background:color-mix(in srgb,var(--brand-ink) 16%,transparent);color:var(--brand-ink);font-size:20px}
+.wk b{font:700 26px var(--fd);min-width:4.5ch;text-align:center}
+.tabs{display:flex;gap:4px;overflow-x:auto;padding:0 max(5vw,16px);background:var(--brand)}
+.tabs button{flex:none;border:0;background:none;color:var(--brand-ink);opacity:.75;padding:12px 16px;min-height:44px;font-weight:600;border-radius:10px 10px 0 0}
+.tabs button.on{background:var(--bg);color:var(--ink);opacity:1}
+main{max-width:980px;margin:0 auto;padding:22px max(4vw,14px) 70px;display:flex;flex-direction:column;gap:18px}
+.days{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
+.day{border:1px solid var(--line);background:var(--paper);border-radius:12px;padding:10px 12px;text-align:left;min-height:64px}
+.day small{display:block;color:var(--muted);font-size:13px}
+.day strong{font:700 20px/1.1 var(--fd)}
+.day.on{border-color:var(--brand);box-shadow:inset 0 0 0 2px var(--brand)}
+.day .bar{height:4px;background:var(--line);border-radius:4px;margin-top:8px;overflow:hidden}
+.day .bar i{display:block;height:100%;background:var(--ok)}
+.phase{background:var(--hot-soft);border-radius:12px;padding:14px 16px}
+.phase h3{margin:0 0 4px;font:700 22px var(--fd);color:var(--hot)}
+.phase p{margin:0}
+.dhead h2{font:800 clamp(32px,6vw,46px)/1 var(--fd);margin:0}
+.dhead p{margin:6px 0 0;color:var(--muted);max-width:70ch}
+.ex{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 14px}
+.ex.done{border-color:var(--ok)}
+.num{font:800 34px/1 var(--fd);color:var(--brand)}
+.ex.done .num{color:var(--ok)}
+.ex h4{margin:0;font:700 24px/1.1 var(--fd)}
+.tag{color:var(--muted);font-size:14px}
+.pill{display:inline-block;font-size:13px;font-weight:600;background:var(--brand-soft);color:var(--brand);border-radius:6px;padding:1px 7px;margin-left:6px;vertical-align:middle}
+.pill.k{background:var(--hot-soft);color:var(--hot)}
+.rx{display:flex;flex-wrap:wrap;gap:6px 18px;margin:8px 0;font-weight:600}
+.rx span{white-space:nowrap}.rx em{font-style:normal;color:var(--muted);font-weight:400}
+.body{grid-column:2}
+.body p{margin:6px 0}
+.cues{margin:6px 0;padding-left:20px}
+.alt{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin:8px 0;font-size:14px}
+.alt div{border:1px dashed var(--line);border-radius:8px;padding:6px 10px}
+.alt b{display:block;font-size:13px;color:var(--muted)}
+.sets{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+.set{width:48px;height:48px;border-radius:10px;border:2px solid var(--line);background:var(--bg);font:700 18px var(--fd)}
+.set.on{background:var(--ok);border-color:var(--ok);color:#fff}
+.note{flex:1 1 180px;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--bg);font-size:16px}
+.vid{font-size:14px;color:var(--brand);font-weight:600}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:18px}
+.card h3{font:700 26px/1.1 var(--fd);margin:0 0 8px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.big{font:800 40px/1 var(--fd);color:var(--brand)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.kpi{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:14px}
+.kpi small{color:var(--muted);display:block;font-size:14px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--muted);font-weight:600}
+td.n{text-align:right;white-space:nowrap}
+td input{width:100%;min-width:70px;min-height:40px;border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:var(--bg);font-size:16px}
+.muted{color:var(--muted);font-size:14px}
+.reset{border:1px solid var(--line);background:var(--paper);border-radius:10px;padding:8px 14px;min-height:44px}
+.scroll{overflow-x:auto}
+@media(max-width:600px){.ex{grid-template-columns:1fr}.body{grid-column:1}.num{font-size:26px}table{font-size:13px}}
+@media(prefers-reduced-motion:no-preference){.set,.day .bar i{transition:background .15s,width .3s}}
+</style>
+</head>
+<body>
+<header class="top">
+ <h1>Onur · Recomp Planı v2</h1>
+ <p>12 hafta, haftada 4 antrenman + her gün 10 dk postür. Hedef: sırt-omuz hacmi, ince bel, dik duruş. 174 cm · 63 kg · Aralık 2026.</p>
+ <div class="ctrl">
+  <div class="seg" id="eq"><button data-v="ev">Ekipmansız</button><button data-v="bar">Bar + Bant</button></div>
+  <div class="wk"><button id="wm" aria-label="Önceki hafta">‹</button><b id="wl">H1</b><button id="wp" aria-label="Sonraki hafta">›</button></div>
+ </div>
+</header>
+<nav class="tabs" id="tabs"><button data-t="prog">Program</button><button data-t="ana">Analiz & hedefler</button><button data-t="food">Beslenme</button><button data-t="log">Takip</button></nav>
+<main id="app"></main>
+<script>
+{
+const Q=s=>'https://www.youtube.com/results?search_query='+encodeURIComponent(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DAYS=[
+{id:'a',dow:'Pazartesi',n:'Üst A',t:'Sırt + arka omuz + göğüs',sub:'Omuz genişliği ve duruş için en önemli gün. Çekiş hareketleri itişten fazla, çünkü omuzların öne düşük.',ex:[
+ {n:'Masa altı ters row',nb:'Negatif barfiks → barfiks',k:1,tag:'Kanat (lat) · orta sırt',s:4,r:'6–10',nr:'3–6 (iniş 5 sn)',rest:'2 dk',d:'Sağlam bir masanın altına sırtüstü gir, kenarı omuz genişliğinde tut. Vücut düz, göğsünü masaya çek.',db:'Sandalyeden çıkıp çeneyi barın üstüne getir, 5 saniyede kontrollü in. 1 tam barfiks çıkınca her sete 1–2 tam tekrar ekle.',c:['Kürek kemiklerini önce geri ve aşağı çek','Göğüs bara/masaya gitsin, çene değil','Kalça düşmesin'],e:'Dizler bükük',h:'Ayaklar sandalyede',q:'inverted row under table / negative pull up'},
+ {n:'Kapıda havlu row',nb:'Bant row',tag:'Orta sırt · arka omuz',s:4,r:'12–15',rest:'90 sn',d:'Havluyu kapı koluna dola, kapıyı kilitle. Geriye yaslan, dirsekleri gövdeye yakın tutarak kendini kapıya çek.',db:'Bandı kapıya sabitle, dirsekleri belin yanına çek, 1 sn sık.',c:['Omuzlar kulağa kalkmasın','Tepede 1 sn sık','Yavaş bırak'],e:'Daha dik dur',h:'Daha çok yaslan / kalın bant',q:'door towel row'},
+ {n:'Şınav',k:1,tag:'Göğüs · ön omuz · triceps',s:4,r:'8–15',rest:'90 sn',d:'Eller omuzdan biraz geniş, vücut baştan topuğa düz. Göğüs yere yaklaşana kadar in.',c:['Dirsekler gövdeyle ~45°','Karnı ve kalçayı sık, bel çökmesin','İniş 2–3 sn'],e:'Eller masada (yüksek)',h:'Ayaklar yüksekte / sırtta çanta',q:'perfect push up form'},
+ {n:'Yüzüstü Y-T-W',nb:'Bant face pull',tag:'Arka omuz · alt trapez · postür',s:3,r:'8 her harf',nr:'15–20',rest:'60 sn',d:'Yüzüstü yat, başparmaklar yukarı. Kolları Y, T ve W şeklinde yerden kaldır, 2 sn tut.',db:'Bandı yüz hizasına sabitle, ipi yüzüne doğru çekerken elleri dışa aç, kulaklarının yanına getir.',c:['Boyun nötr, alın yere yakın','Bel değil, sırtın üstü çalışsın','Hafif ama temiz'],e:'Daha kısa tut',h:'Ellerde küçük şişe',q:'prone YTW raises / band face pull'},
+ {n:'Pike şınav',tag:'Omuz (ön+yan)',s:3,r:'6–10',rest:'90 sn',d:'Kalça havada ters V pozisyonu. Başını ellerin önüne doğru indir, it.',c:['Kalça yüksek','Baş üçgen çizsin','Dirsekler çok açılmasın'],e:'Eller yüksekte',h:'Ayaklar sandalyede',q:'pike push up tutorial'},
+ {n:'Dead bug',tag:'Derin karın · bel çukuru',s:3,r:'8 / taraf',rest:'45 sn',d:'Sırtüstü, kollar tavana, dizler 90°. Belini yere bastır, karşı kol ve bacağı yavaşça uzat.',c:['Bel yerden kalkmasın','Nefesi ver, sonra uzat','Yavaş'],e:'Sadece bacak',h:'Ellerde şişe',q:'dead bug exercise'}
+]},
+{id:'b',dow:'Salı',n:'Alt + Karın',t:'Bacak + kalça + karın duvarı',sub:'Bacak büyük kas, metabolizmayı ve kalori yakımını en çok artıran yer. Karın kısmı mekik değil, karnı içeri tutan hareketler.',ex:[
+ {n:'Bulgar split squat',k:1,tag:'Ön bacak · kalça',s:4,r:'8–12 / bacak',rest:'90 sn',d:'Arka ayak kanepe/sandalyede, ön ayak öne. Dik in, ön topuktan it. Çanta elde veya sırtta.',c:['Ön diz ayak parmağı yönünde','Gövde hafif öne','İniş 3 sn'],e:'Arka ayak yerde (split squat)',h:'Kitaplı çanta',q:'bulgarian split squat form'},
+ {n:'Goblet squat (çanta)',tag:'Ön bacak',s:3,r:'12–15',rest:'90 sn',d:'Çantayı göğsünde tut, ayaklar omuz genişliği. Kalça dizin altına inene kadar otur.',c:['Göğüs dik','Topuklar yerde','En altta 1 sn bekle'],e:'Çantasız',h:'3 sn iniş + altta bekleme',q:'goblet squat form'},
+ {n:'Tek bacak Romanian deadlift',tag:'Arka bacak · kalça',s:3,r:'10 / bacak',rest:'60 sn',d:'Tek bacak üstünde, kalçadan menteşe gibi öne eğil, arka bacak geriye uzansın. Kalçayı sıkarak kalk.',c:['Sırt düz','Kalça yere paralel','Duvara dokunarak denge alabilirsin'],e:'İki bacak',h:'Çanta elde',q:'single leg romanian deadlift bodyweight'},
+ {n:'Kalça itme (kanepe)',k:1,tag:'Kalça · leğen dengesi',s:4,r:'12–15',rest:'60–90 sn',d:'Üst sırt kanepede, çanta kasıkta. Topuktan iterek kalçayı düz çizgiye kaldır.',c:['Tepede çene göğse yakın','Kaburgalar aşağıda, bel çukurlaşmasın','1 sn sık'],e:'Çantasız',h:'Tek bacak',q:'couch hip thrust'},
+ {n:'RKC plank',tag:'Karın duvarı',s:3,r:'20–30 sn',rest:'45 sn',d:'Dirsek plankı ama her şeyi maksimum sık: kalça, karın, dirsekleri ayaklara doğru çekiyormuş gibi.',c:['Kalçayı altına al (bel düz)','Kısa ama çok sert','Nefes kesme'],e:'Dizler yerde',h:'Süreyi artır',q:'RKC plank'},
+ {n:'Hollow hold',tag:'Karın · bel çukuru',s:3,r:'20–30 sn',rest:'45 sn',d:'Sırtüstü, bel yere yapışık. Omuzları ve bacakları hafif kaldır, muz şekli.',c:['Bel yerden kalkarsa bacakları yükselt','Çene hafif göğse','Kollar ne kadar uzaksa o kadar zor'],e:'Dizler bükük',h:'Kollar başın üstünde',q:'hollow body hold beginner'}
+]},
+{id:'c',dow:'Perşembe',n:'Üst B',t:'Yan omuz + kol + göğüs',sub:'Omuz genişliğini yan omuz verir. Kol için hem biceps hem triceps.',ex:[
+ {n:'Tek kol yan açış (şişe/çanta)',nb:'Bant yan açış',k:1,tag:'Yan omuz · genişlik',s:4,r:'15–20',rest:'60 sn',d:'Su dolu şişe ya da hafif çanta. Kolu hafif bükük, omuz hizasına kadar yana kaldır. Diğer elle duvara tutunabilirsin.',db:'Bandın ucuna bas, kolu omuz hizasına kaldır. Bant tepede en zor yeri yükler.',c:['Dirsekle kaldır, el değil','Omuz kulağa kalkmasın','İniş 3 sn'],e:'Daha hafif',h:'Son sette yarım tekrarlar',q:'lateral raise water bottle / band lateral raise'},
+ {n:'Ayaklar yüksekte şınav',k:1,tag:'Üst göğüs · ön omuz',s:4,r:'8–12',rest:'90 sn',d:'Ayaklar sandalyede, eller yerde. Göğsü yere yaklaştır.',c:['Vücut düz çizgi','Dirsek ~45°','Kontrollü'],e:'Normal şınav',h:'Sırtta çanta',q:'decline push up'},
+ {n:'Masa altı ters row (avuç yukarı)',nb:'Negatif chin-up',tag:'Biceps · sırt',s:3,r:'8–12',nr:'3–6 (iniş 5 sn)',rest:'90 sn',d:'Ters row, ama avuçlar sana dönük ve eller dar. Biceps daha çok çalışır.',db:'Avuçlar sana dönük tut, yukarıdan 5 sn yavaşça in.',c:['Dirsekler gövdeye yakın','Tam aç, tam çek','Sallanma'],e:'Dizler bükük',h:'Ayaklar yüksekte',q:'underhand inverted row / negative chin up'},
+ {n:'Sandalye dips',tag:'Triceps · göğüs altı',s:3,r:'8–12',rest:'60–90 sn',d:'Eller arkadaki sağlam sandalyede, dirsekleri geriye bükerek in, it.',c:['Omuzlar aşağıda, öne yuvarlanmasın','90°den fazla inme','Kalça sandalyeye yakın'],e:'Dizler bükük',h:'Bacaklar düz/yüksekte',q:'chair dips proper form'},
+ {n:'Çanta curl',nb:'Bant curl',tag:'Biceps',s:3,r:'10–15',rest:'60 sn',d:'Çantayı saplarından tut, dirsekleri gövdeye sabitleyip kaldır.',db:'Bandın ortasına bas, dirsekler sabit, kaldır, 3 sn indir.',c:['Gövdeyle sallama','Tepede sık','Yavaş indir'],e:'Daha hafif',h:'Tek kol, 3 sn iniş',q:'backpack bicep curl / band curl'},
+ {n:'Elmas şınav',nb:'Bant triceps pushdown',tag:'Triceps',s:3,r:'8–15',rest:'60 sn',d:'Eller göğsün altında birbirine yakın, dirsekler gövdeye yakın inerek şınav.',db:'Bandı kapının üstüne sabitle, dirsekler belde, aşağı it.',c:['Dirsekler dışa açılmasın','Tam kilitle','Kontrollü'],e:'Dizler yerde',h:'Ayaklar yüksekte',q:'diamond push up / band tricep pushdown'},
+ {n:'Yüzüstü T kaldırış',nb:'Bant pull-apart',tag:'Arka omuz · postür',s:3,r:'12–15',nr:'20',rest:'45 sn',d:'Yüzüstü, kollar yanlarda T. Başparmaklar yukarı, kürek kemiklerini sıkarak kaldır.',db:'Bandı omuz hizasında önde tut, kolları yana açıp göğse değdir.',c:['Kürekler birbirine','Omuz kalkmasın','Tepede 2 sn'],e:'Kısa',h:'Ellerde şişe',q:'prone T raise / band pull apart'}
+]},
+{id:'d',dow:'Cuma',n:'Alt + Postür',t:'Arka zincir + kalça + yan karın',sub:'Öne devrik kalçayı düzelten kaslar: kalça ve arka bacak güçlü, karın sıkı.',ex:[
+ {n:'Geri adım lunge',k:1,tag:'Bacak · kalça',s:3,r:'10–12 / bacak',rest:'90 sn',d:'Geriye büyük adım at, arka diz yere yaklaşsın. Ön topuktan iterek dön.',c:['Ön diz bileğin üstünde','Gövde dik','Kalçayı sık'],e:'Kısmi iniş',h:'Çanta elde',q:'reverse lunge form'},
+ {n:'Tek bacak kalça itme',tag:'Kalça',s:3,r:'10–12 / bacak',rest:'60 sn',d:'Üst sırt kanepede, tek ayak yerde. Kalçayı kaldır, tepede sık.',c:['Kalça yana düşmesin','Kaburgalar aşağıda','1 sn tut'],e:'İki bacak',h:'Çanta kasıkta',q:'single leg hip thrust couch'},
+ {n:'Havluyla hamstring kayma',tag:'Arka bacak',s:3,r:'8–12',rest:'60 sn',d:'Sırtüstü, topuklar parke üstünde havlu/çorapla. Kalçayı kaldır, topukları kalçaya çek, yavaşça uzat.',c:['Kalça havada kalsın','Uzatma 3 sn','Bel çukurlaşmasın'],e:'Sadece uzatma',h:'Tek bacak',q:'sliding hamstring curl towel'},
+ {n:'Bird dog',tag:'Bel kontrolü · postür',s:3,r:'8 / taraf (2 sn tut)',rest:'45 sn',d:'Emekleme pozisyonu, karşı kol ve bacağı uzat, 2 sn tut, geri al.',c:['Sırtta su bardağı varmış gibi','Kalça dönmesin','Yavaş'],e:'Sadece bacak',h:'Uzatınca dirsek-dize değdir',q:'bird dog exercise'},
+ {n:'Yan plank',tag:'Yan karın · bel',s:3,r:'30 sn / taraf',rest:'45 sn',d:'Dirsek omzun altında, kalçayı kaldır, baştan ayağa düz çizgi.',c:['Kalça öne/arkaya kaçmasın','Üst omuz geride','Nefes al'],e:'Alt diz yerde',h:'Üst bacağı kaldır',q:'side plank proper form'},
+ {n:'Reverse crunch',tag:'Alt karın',s:3,r:'10–15',rest:'45 sn',d:'Sırtüstü, dizler havada bükük. Kalçayı yerden hafif kaldırıp dizleri göğse kıvır, 3 sn indir.',c:['Savurma yok','Bel yere kontrollü','Nefesi ver'],e:'Küçük hareket',h:'Bacaklar daha düz',q:'reverse crunch form'}
+]},
+{id:'p',dow:'Her gün',n:'Postür',t:'Günlük postür rutini · ~10 dk',sub:'Antrenman günleri ısınmadan sonra, diğer günler akşam. Öne düşük omzu, öne çıkık kafayı ve devrik kalçayı düzelten kısım bu.',post:1,ex:[
+ {n:'Diz üstü kalça önü esnetme',tag:'Kalça önü (devrik kalça)',s:2,r:'40 sn / taraf',d:'Bir diz yerde, diğer ayak önde. Arka kalçayı sık, kalçayı hafif öne kaydır.',c:['Kalçayı altına al, bel çukurlaşmasın','Gövde dik','Esneme kalçayı sıkınca gelir'],q:'half kneeling hip flexor stretch'},
+ {n:'Kapı aralığı göğüs esnetme',tag:'Göğüs · ön omuz',s:2,r:'30 sn',d:'Önkollar kapı kasasında, dirsekler omuz hizasında. Gövdeyi hafif öne ver.',c:['Omuzlar aşağıda','Zorlama','Nefesle gevşe'],q:'doorway chest stretch'},
+ {n:'Sandalyede göğüs omurgası açma',tag:'Üst sırt kamburu',s:2,r:'8 tekrar',d:'Sandalyeye otur, eller başın arkasında. Üst sırtı sandalye sırtının üstünden geriye aç.',c:['Bel değil, üst sırt açılsın','Kaburgalar aşağıda','Yavaş'],q:'thoracic extension chair'},
+ {n:'Duvar meleği',tag:'Omuz hareketliliği',s:2,r:'10',d:'Sırt, baş ve kalça duvarda. Kollar W, yukarı kaydırıp indir.',c:['Bel duvara yakın','Bilek-dirsek duvarda','Yavaş'],q:'wall angels exercise'},
+ {n:'Çene geri çekme',tag:'Öne çıkık kafa',s:2,r:'10 (5 sn tut)',d:'Başı eğmeden çeneyi düz geri çek. Gün içinde masada da yap.',c:['Aşağı bakma','Ense uzasın','Hafif'],q:'chin tucks exercise'},
+ {n:'Glute bridge',tag:'Kalça aktivasyonu',s:2,r:'15',d:'Sırtüstü, ayaklar yerde. Kalçayı kaldır, tepede 2 sn sık.',c:['Kaburgalar aşağıda','Topuktan it','Belle değil kalçayla'],q:'glute bridge form'}
+]},
+{id:'w',dow:'Çar · Cmt · Paz',n:'Aktif dinlenme',t:'Yürüyüş + toparlanma',sub:'Ağırlık yok. Göbek yağı için adım sayısı burada kazanılır.',ex:[
+ {n:'Tempolu yürüyüş',tag:'Yağ yakımı · toparlanma',s:1,r:'40–60 dk / 8–10 bin adım',d:'Konuşabilecek ama şarkı söyleyemeyecek tempoda. Kampüste merdiven kullan, kısa mesafeleri yürü.',c:['Telefonla adım say','Haftalık ortalamayı Takip sekmesine yaz','Koşmaya başlamak istersen yürüyüş-koşu aralıkla'],q:'brisk walking posture'},
+ {n:'Postür rutini',tag:'10 dk',s:1,r:'1 tur',d:'Postür sekmesindeki rutini yap.',c:['Atlama'],q:'posture routine'}
+]}];
+const PH=[
+ {w:[1,4],h:'Faz 1 · Temel (H1–4)',p:'Formu oturt. Her seti 2–3 tekrar yedekte bırakarak bitir. Aralığın üst sınırını tüm setlerde yapınca bir sonraki antrenmanda zor varyasyona geç ya da çantaya kitap ekle.'},
+ {w:[5,8],h:'Faz 2 · Yüklenme (H5–8)',p:'Ana hareketlere (★) +1 set eklendi. Setleri 1–2 tekrar yedekle bitir. Bu fazda zor varyasyonlara geçmiş olmalısın.'},
+ {w:[9,11],h:'Faz 3 · Yoğunluk (H9–11)',p:'Her hareketin son setini tükenmeye yakın yap. İnişleri 3 saniyeye çıkar. Yeni fotoğraf ve ölçü al, ilerlemeyi karşılaştır.'},
+ {w:[12,12],h:'H12 · Deload',p:'Setler yarıya indi, aynı zorlukta. Vücut toparlanır, sonra yeni bir döngüye daha güçlü başlarsın.'}];
+const KEY='onur-recomp-v2';
+let st={eq:'ev',wk:1,day:'a',tab:'prog',tk:{},nt:{},lg:{}};
+try{Object.assign(st,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const phase=w=>PH.findIndex(p=>w>=p.w[0]&&w<=p.w[1]);
+const nsets=(d,x)=>{if(d.post||d.id==='w')return x.s;let s=x.s+(phase(st.wk)>=1&&phase(st.wk)<3&&x.k?1:0);return st.wk===12?Math.max(1,Math.ceil(s/2)):s};
+const kid=(d,i,s)=>st.wk+'|'+d+'|'+i+'|'+s;
+const prog=d=>{let t=0,o=0;d.ex.forEach((x,i)=>{const n=nsets(d,x);t+=n;for(let s=0;s<n;s++)if(st.tk[kid(d.id,i,s)])o++});return t?o/t:0};
+const app=document.getElementById('app');
+
+function exCard(d,x,i){
+ const bar=st.eq==='bar'&&x.nb,nm=bar?x.nb:x.n,ds=bar&&x.db?x.db:x.d,rr=bar&&x.nr?x.nr:x.r,n=nsets(d,x);
+ let sets='';let all=true;for(let s=0;s<n;s++){const on=!!st.tk[kid(d.id,i,s)];if(!on)all=false;sets+=`<button class="set${on?' on':''}" data-s="${s}" data-i="${i}" aria-pressed="${on}" aria-label="Set ${s+1}">${on?'✓':s+1}</button>`}
+ const nk=st.wk+'|'+d.id+'|'+i;
+ return `<article class="ex${all?' done':''}"><div class="num">${i+1}</div><div><h4>${esc(nm)}${x.k?'<span class="pill k">★ ana</span>':''}${bar?'<span class="pill">bar/bant</span>':''}</h4><div class="tag">${esc(x.tag)}</div></div>
+ <div class="body"><div class="rx"><span>${n} set × ${esc(rr)}</span>${x.rest?`<span><em>Dinlenme</em> ${esc(x.rest)}</span>`:''}</div>
+ <p>${esc(ds)}</p><ul class="cues">${x.c.map(c=>`<li>${esc(c)}</li>`).join('')}</ul>
+ ${x.e?`<div class="alt"><div><b>Zor geliyorsa</b>${esc(x.e)}</div><div><b>Kolay gelince</b>${esc(x.h)}</div></div>`:''}
+ <a class="vid" href="${Q(x.q)}" target="_blank" rel="noopener">Videoda izle ↗</a>
+ <div class="sets">${sets}<input class="note" data-n="${esc(nk)}" placeholder="Not: tekrarlar, varyasyon…" value="${esc(st.nt[nk]||'')}"></div></div></article>`}
+
+function rProg(){
+ const d=DAYS.find(x=>x.id===st.day)||DAYS[0],ph=PH[phase(st.wk)];
+ app.innerHTML=`<div class="days">${DAYS.map(x=>`<button class="day${x.id===d.id?' on':''}" data-d="${x.id}"><small>${x.dow}</small><strong>${x.n}</strong><div class="bar"><i style="width:${Math.round(prog(x)*100)}%"></i></div></button>`).join('')}</div>
+ <div class="phase"><h3>${ph.h}</h3><p>${ph.p}</p></div>
+ <div class="dhead"><h2>${d.t}</h2><p>${d.sub}</p></div>
+ ${d.ex.map((x,i)=>exCard(d,x,i)).join('')}
+ <div><button class="reset" id="rst">Bu haftanın bu gününü sıfırla</button></div>`}
+
+function rAna(){
+ app.innerHTML=`<div class="card"><h3>Fotoğraf analizi (1 Aralık)</h3>
+ <div class="grid2">
+ <div><b>Vücut tipi</b><p>Kilo normal, ama kas az ve yağ göbek-bel çevresinde toplanmış ("skinny fat"). Kabaca %20 civarı yağ oranı, fotoğraftan tahmin.</p></div>
+ <div><b>Postür</b><p>Omuzlar öne yuvarlanmış, üst sırt hafif kambur, kafa öne çıkık, kalça öne devrik. Bu üçü göbeği olduğundan daha çıkık gösteriyor.</p></div>
+ <div><b>Omuz-bel oranı</b><p>Kemik yapı dar değil. Dar görünüm omuz ve sırt kası azlığından, bel de kalın kaldığı için.</p></div>
+ <div><b>Ana karar</b><p>Diyet yok. Recomp: kas kazanırken yağı yavaşça azalt. Önce sırt ve yan omuz, sonra göğüs-kol.</p></div>
+ </div></div>
+ <div class="kpis">
+ <div class="kpi"><small>Protein</small><div class="big">110–125 g</div><small>her gün</small></div>
+ <div class="kpi"><small>Kalori</small><div class="big">+150–250</div><small>bakımın üstü, fazlası göbeğe</small></div>
+ <div class="kpi"><small>Adım</small><div class="big">8–10 bin</div><small>şu an ~5 bin</small></div>
+ <div class="kpi"><small>Uyku</small><div class="big">7–8 sa</div><small>kas burada yapılır</small></div>
+ </div>
+ <div class="card"><h3>Gerçekçi beklenti</h3><table class="stack"><thead><tr><th>Zaman</th><th>Ne değişir</th></tr></thead><tbody>
+ <tr><td>4 hafta</td><td>Güç hızla artar, duruş belirgin düzelir, göbek daha az çıkık görünür.</td></tr>
+ <tr><td>8 hafta</td><td>Omuz ve kollar gözle görülür dolar, tişört duruşu değişir, bel 1–3 cm incelebilir.</td></tr>
+ <tr><td>12 hafta</td><td>Omuz-bel oranı fark edilir şekilde iyileşir. Kilo 1–2 kg artmış ama bel inceyse doğru yoldasın.</td></tr>
+ </tbody></table><p class="muted">Bunlar düzenli antrenman, protein ve adım hedefi tutulursa geçerli tahminlerdir, garanti değil.</p></div>
+ <div class="card"><h3>Ekipman önerisi</h3><p>Programın en zayıf yeri ekipmansız sırt çalışması. <b>Kapı arası barfiks barı</b> ve <b>3'lü direnç bandı seti</b> alırsan yukarıdaki "Bar + Bant" düğmesine bas; hareketler otomatik değişir.</p></div>`}
+
+function rFood(){
+ const P=[['3 yumurta','~18'],['200 g süzme yoğurt','~18'],['100 g tavuk göğsü (pişmiş)','~30'],['1 kutu ton balığı (süzülmüş)','~20'],['250 ml süt veya büyük ayran','~8'],['50 g beyaz peynir','~8'],['1 porsiyon kuru fasulye/mercimek','~10–12'],['100 g kıyma (pişmiş)','~25'],['2 yk fıstık ezmesi','~8']];
+ const D=[['Kahvaltı','3 yumurta, peynir, ekmek, domates-salatalık','~30'],['Öğle (kafeterya)','Ana yemek + yanında yoğurt veya ayran; et/tavuk/baklagil olanı seç','~25–30'],['Ara öğün','Süt + muz + 1–2 yk fıstık ezmesi','~15'],['Akşam (ev)','Tavuk, kıyma veya ton + pilav/bulgur + salata','~30–35'],['Gece','Süzme yoğurt, istersen bal','~15']];
+ app.innerHTML=`<div class="card"><h3>Kural basit</h3><p>Her öğünde bir protein kaynağı. Günü ~120 g proteinle bitir. Kaloriyi patlatma: kilo haftada 0,25 kg'den hızlı artıyorsa porsiyonu biraz azalt, hiç artmıyorsa ara öğün ekle. Bel ölçüsü artıyorsa fazla yiyorsun.</p></div>
+ <div class="card"><h3>Örnek gün (~120 g protein)</h3><table class="stack"><thead><tr><th>Öğün</th><th>Ne</th><th>Protein</th></tr></thead><tbody>${D.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td class="n">${r[2]} g</td></tr>`).join('')}</tbody></table><p class="muted">Değerler yaklaşık; ürüne ve porsiyona göre değişir.</p></div>
+ <div class="card"><h3>Protein karşılıkları</h3><table><thead><tr><th>Besin</th><th style="text-align:right">Protein</th></tr></thead><tbody>${P.map(r=>`<tr><td>${r[0]}</td><td class="n">${r[1]} g</td></tr>`).join('')}</tbody></table></div>`}
+
+function rLog(){
+ let rows='';for(let w=1;w<=12;w++){const L=st.lg[w]||{};rows+=`<tr><td>H${w}</td>${['kg','bel','adim'].map(f=>`<td><input inputmode="decimal" data-w="${w}" data-f="${f}" value="${esc(L[f]||'')}" aria-label="H${w} ${f}"></td>`).join('')}</tr>`}
+ app.innerHTML=`<div class="card"><h3>Haftalık takip</h3><p>Haftada bir, aynı gün sabah aç karnına tartıl. Beli göbek deliği hizasından, nefes verdikten sonra ölç. Bu sayfa verileri yalnızca bu tarayıcıda tutar.</p>
+ <div class="scroll"><table><thead><tr><th>Hafta</th><th>Kilo (kg)</th><th>Bel (cm)</th><th>Ort. adım</th></tr></thead><tbody>${rows}</tbody></table></div></div>
+ <div class="card"><h3>Fotoğraf günleri</h3><p><b>H4, H8, H12</b> sonunda: önden, yandan, arkadan; aynı ayna, aynı ışık, sabah aç karnına, karnı içeri çekmeden. Bana at, karşılaştırıp programı güncelleyelim.</p></div>`}
+
+function render(){
+ document.getElementById('wl').textContent='H'+st.wk;
+ document.querySelectorAll('#eq button').forEach(b=>b.classList.toggle('on',b.dataset.v===st.eq));
+ document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===st.tab));
+ ({prog:rProg,ana:rAna,food:rFood,log:rLog})[st.tab]();save()}
+
+document.getElementById('eq').addEventListener('click',e=>{const b=e.target.closest('button');if(b){st.eq=b.dataset.v;render()}});
+document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){st.tab=b.dataset.t;render()}});
+document.getElementById('wm').addEventListener('click',()=>{if(st.wk>1){st.wk--;render()}});
+document.getElementById('wp').addEventListener('click',()=>{if(st.wk<12){st.wk++;render()}});
+app.addEventListener('click',e=>{
+ const d=e.target.closest('.day');if(d){st.day=d.dataset.d;render();return}
+ const s=e.target.closest('.set');if(s){const k=kid(st.day,s.dataset.i,s.dataset.s);if(st.tk[k])delete st.tk[k];else st.tk[k]=1;const y=scrollY;render();scrollTo(0,y);return}
+ if(e.target.id==='rst'){Object.keys(st.tk).forEach(k=>{if(k.startsWith(st.wk+'|'+st.day+'|'))delete st.tk[k]});render()}});
+app.addEventListener('input',e=>{const t=e.target;
+ if(t.dataset.n){st.nt[t.dataset.n]=t.value;save()}
+ else if(t.dataset.w){(st.lg[t.dataset.w]=st.lg[t.dataset.w]||{})[t.dataset.f]=t.value;save()}});
+render();
+}
+</script>
+</body>
+</html>

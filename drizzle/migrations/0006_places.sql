@@ -1,0 +1,4 @@
+CREATE TABLE public.places (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), user_id uuid NOT NULL DEFAULT auth.uid(), name text NOT NULL CHECK (length(name) BETWEEN 1 AND 200), category text NOT NULL DEFAULT 'Diğer', city text, address text, maps_url text, lat double precision CHECK (lat IS NULL OR lat BETWEEN -90 AND 90), lng double precision CHECK (lng IS NULL OR lng BETWEEN -180 AND 180), note text, visited boolean NOT NULL DEFAULT false, rating smallint CHECK (rating IS NULL OR rating BETWEEN 1 AND 5), created_at timestamptz NOT NULL DEFAULT now());
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.places TO authenticated; GRANT ALL ON public.places TO service_role;
+ALTER TABLE public.places ENABLE ROW LEVEL SECURITY;
+CREATE POLICY own_rows ON public.places FOR ALL TO authenticated USING (user_id = auth.uid()) WITH CHECK (user_id = auth.uid());

@@ -1,0 +1,21 @@
+{
+  "name": "Hub — Kişisel panelin",
+  "short_name": "Hub",
+  "description": "Ders programı, sınavlar, notlar, listeler ve haberler tek yerde.",
+  "lang": "tr",
+  "start_url": "/today",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0f1424",
+  "theme_color": "#0f1424",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Yapılacaklar", "url": "/todos" },
+    { "name": "Rutinler", "url": "/routines" },
+    { "name": "Finans", "url": "/finance" }
+  ]
+}

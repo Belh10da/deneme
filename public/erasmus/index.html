@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Erasmus Rotaları</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: practical, upbeat travel notebook for a semester abroad
+   IDEA: a rail network diagram / departures board with Paris as the hub
+   PICTURE: large cobalt route map, coloured lines per trip, Paris ring in the centre
+   COLOUR and TYPE: cobalt field, white, tomato accent; Barlow Condensed titles, Barlow body
+   LAYOUT: slim header with figures, map, semester timeline, trip cards, editor sheet */
+:root{color-scheme:light;--bg:#f5efe3;--ink:#1d1233;--muted:#6a5f80;--line:#e7e0f3;--card:#f6f3fc;--cob:#5b38a6;--cob2:#3d2475;--acc:#1f9a62;--field:#ffffff;--land:#7b58c0}
+:root,:root[data-theme]{color-scheme:light!important}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg)!important;color:var(--ink)!important;font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,48px)}h2{font-size:28px}h3{font-size:22px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+header{padding:28px 0 18px}
+.top{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:end;justify-content:space-between}
+.sub{color:var(--muted);margin:6px 0 0}
+.stats{display:flex;flex-wrap:wrap;gap:8px 28px}
+.stat b{display:block;font:700 30px/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.stat span{font-size:13px;color:var(--muted)}
+button,select,input,textarea{font:inherit;color:inherit}
+.btn{min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid var(--line);background:var(--field);cursor:pointer;font-weight:600}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.ghost{border-color:transparent;background:transparent}
+.btn.danger{color:#c0392b;border-color:#f0bdb6}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.mapbox{background:var(--cob);border-radius:18px;overflow:hidden;color:#fff}
+.chips{display:flex;gap:8px;padding:14px;overflow-x:auto;scrollbar-width:thin}
+.chip{flex:none;min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid rgba(255,255,255,.35);background:transparent;color:#fff;cursor:pointer;display:inline-flex;align-items:center;gap:8px;font-weight:600;white-space:nowrap}
+.chip[aria-pressed=true]{background:#fff;color:var(--cob2);border-color:#fff}
+.dot{width:12px;height:12px;border-radius:50%;flex:none;box-shadow:0 0 0 1.5px rgba(0,0,0,.15)}
+.fig{position:relative;min-height:clamp(340px,52vh,560px)}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.empty{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:24px;pointer-events:none}
+.empty[hidden]{display:none}.empty p{margin:6px 0 0;opacity:.85;max-width:34ch}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;padding:10px 16px 14px;font-size:13px;opacity:.9}
+.legend svg{vertical-align:middle;margin-right:6px}
+.note{font-size:13px;color:var(--muted);margin:10px 2px 0}
+section{margin-top:40px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:16px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);background:transparent;cursor:pointer;font-weight:600}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tl{background:var(--card);border-radius:16px;padding:16px 16px 10px}
+.months{position:relative;height:22px;margin-left:var(--lw);font-size:13px;color:var(--muted)}
+.months span{position:absolute;top:0;border-left:1px solid var(--line);padding-left:6px;height:100vh;max-height:none}
+.tlrows{position:relative;margin-left:var(--lw)}
+.tlrow{position:relative;height:34px;border-top:1px dashed var(--line)}
+.tlrow .lab{position:absolute;right:calc(100% + 10px);top:6px;width:calc(var(--lw) - 14px);text-align:right;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tlrow .blk{position:absolute;top:7px;height:20px;border-radius:6px;min-width:6px;box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.12);cursor:pointer;border:0;padding:0}
+.tl{--lw:150px;overflow:hidden}
+.tlrow.ctx{height:26px;border-top:0}.tlrow.ctx .lab{top:3px;font-size:13px;color:var(--muted);font-weight:500}.tlrow.ctx .blk{top:5px;height:16px;border-radius:4px;box-shadow:none}
+.tlsep{border-top:2px solid var(--line);margin:6px 0 0}
+.k-ders{background:#e3dcf3}.k-oryantasyon{background:#c6f26b}.k-tatil{background:#7dffb3}.k-sinav{background:#e5484d}.k-resmi{background:#b99cff}.k-okul{background:#cfc3ea}.k-ev{background:#f0a6ff}.k-ara{background:#f7b2ad}.k-tekrar{background:#ffd6a5}
+.blk.cf{box-shadow:0 0 0 2.5px #e5484d!important}
+.leg,#tlinfo{position:relative;z-index:1;background:var(--card)}.leg{padding-top:10px;display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--muted);margin-top:12px}.leg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}.leg .cfk{box-shadow:inset 0 0 0 2.5px #e5484d}
+.warn{color:#c0392b;font-weight:600;font-size:14px}.tag.warn{background:#fde2e0;color:#a5281b;border-color:#f6bcb5}
+.ln.ev{grid-template-columns:64px minmax(0,1fr) auto}.ln.ev .d0{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.fr-s{width:100%;min-height:48px;border-radius:12px;border:1.5px solid var(--line);background:var(--field);padding:8px 14px;font-size:16px;margin-top:14px}
+.ph{display:grid;gap:2px;padding:12px 16px;background:var(--card);border-radius:12px}.ph .f{font-weight:600;font-size:18px}.ph .o{color:var(--muted);font-size:14px;font-style:italic}.ph .tr{font-size:15px}
+.phs{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));margin-top:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px}
+.card{background:var(--card);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:10px;border:2px solid transparent}
+.card.on{border-color:var(--cob)}
+.ch{display:flex;gap:10px;align-items:center}
+.ch h3{flex:1}
+.tag{font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px;white-space:nowrap;background:var(--field);border:1px solid var(--line)}
+.tag.rezerve{background:#dff7ea;color:#0b6b3a;border-color:#b5e8cc}.tag.plan{background:#fff1c9;color:#7a5500;border-color:#f2dc93}
+.meta{color:var(--muted);font-size:15px}
+.route{font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:15px}
+td,th{padding:6px 4px;border-top:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:13px;color:var(--muted);font-weight:500;border-top:0}
+td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tot{display:flex;justify-content:space-between;font-weight:600}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto}
+.blank{background:var(--card);border-radius:16px;padding:28px;text-align:center;color:var(--muted)}
+.ov{position:fixed;inset:0;background:rgba(5,9,30,.55);display:none;align-items:flex-start;justify-content:center;padding:4vh 12px;overflow-y:auto;z-index:10}
+.ov.open{display:flex}
+.sheet{background:var(--bg);border-radius:20px;width:min(100%,680px);padding:22px;box-shadow:0 30px 80px rgba(0,0,0,.35)}
+.f{display:grid;gap:6px;margin-top:14px}
+.f label,.lbl{font-size:14px;font-weight:600}
+.in{width:100%;min-height:44px;padding:8px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--field);font-size:16px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.sw{display:flex;gap:8px;flex-wrap:wrap}
+.sw button{width:36px;height:36px;border-radius:50%;border:3px solid transparent;cursor:pointer;box-shadow:0 0 0 1.5px var(--line)}
+.sw button[aria-pressed=true]{border-color:var(--ink)}
+.stop{display:grid;grid-template-columns:minmax(0,2fr) 70px minmax(0,1.1fr) 90px 44px;gap:8px;align-items:center;padding:10px 0;border-top:1px dashed var(--line)}
+.stop .ll{grid-column:1/-1;display:grid;grid-template-columns:auto 1fr 1fr;gap:8px;align-items:center;font-size:13px;color:var(--muted)}
+.hd{font-size:12px;color:var(--muted);border:0;padding-bottom:0}
+.x{width:44px;height:44px;border-radius:10px;border:1.5px solid var(--line);background:transparent;cursor:pointer;font-size:20px;line-height:1}
+.foot{display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;margin-top:20px}
+.err{color:#d8321f;font-size:14px;min-height:20px;margin-top:8px}
+.state{font-size:13px;color:var(--muted)}
+footer{padding:40px 0 60px;color:var(--muted);font-size:14px}
+.back{display:inline-flex;min-height:44px;align-items:center;font-weight:600;color:var(--acc);text-decoration:none}
+.gl{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.gchip{min-height:40px;display:inline-flex;align-items:center;gap:8px;padding:0 14px;border-radius:999px;background:var(--card);color:var(--ink);text-decoration:none;font-weight:600;border:1.5px solid var(--line)}
+.gchip.on{background:var(--cob);border-color:var(--cob);color:#fff}
+.ghead{background:var(--cob);color:#fff;border-radius:18px;padding:clamp(22px,4vw,40px)}
+.ghead .sub{color:rgba(255,255,255,.82)}.lead{font-size:18px;max-width:64ch;margin:14px 0 0}
+.gnav{display:flex;gap:8px;padding:14px 0;background:var(--bg);z-index:2}
+@media(min-width:900px){.gnav{position:sticky;top:0}}
+.gnav button[aria-selected=true]{background:var(--cob);border-color:var(--cob);color:#fff}[hidden]{display:none!important}
+.gnav{flex-wrap:wrap}.gnav button{flex:none;min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--field);cursor:pointer;font-weight:600}
+.gsec{margin-top:26px;scroll-margin-top:72px}
+.items{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr))}
+.items li{background:var(--card);border-radius:12px;padding:12px 16px}.items b{display:block;font-size:17px}
+.tips{background:var(--card);border-radius:16px;padding:18px 20px;margin-top:26px}.tips ul{margin:8px 0 0;padding-left:20px}
+a.rl{color:inherit;text-decoration:underline;text-decoration-color:var(--acc);text-decoration-thickness:2px;text-underline-offset:3px}
+#map [data-g]{cursor:pointer}
+.scroll{overflow-x:auto;scrollbar-width:none}.scroll::-webkit-scrollbar{display:none}
+.tabs{display:flex;gap:6px;margin-top:16px;padding-bottom:2px}.tabs a{flex:none}
+.tabs a{min-height:44px;display:inline-flex;align-items:center;padding:0 18px;border-radius:999px;text-decoration:none;font-weight:600;color:var(--ink);border:1.5px solid var(--line)}
+.tabs a[aria-current=page]{background:var(--cob);border-color:var(--cob);color:#fff}
+.pb{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:820px){.pb{grid-template-columns:1fr}}
+.big{background:var(--cob);color:#fff;border-radius:18px;padding:clamp(22px,4vw,36px)}
+.big .n{font:700 clamp(52px,9vw,84px)/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
+.big .row{display:flex;flex-wrap:wrap;gap:10px 28px;margin-top:18px}
+.big .row b{display:block;font:700 28px/1 "Barlow Condensed",sans-serif;white-space:nowrap}
+.big .row span{font-size:13px;opacity:.85}
+.stackbar{display:flex;height:16px;border-radius:8px;overflow:hidden;margin-top:22px;background:rgba(255,255,255,.15)}
+.stackbar i{display:block;height:100%}
+.opt{display:grid;gap:10px;margin-top:16px}
+.opt label{display:flex;gap:10px;align-items:center;min-height:44px;background:var(--card);border-radius:12px;padding:8px 14px;cursor:pointer}
+.opt input{width:20px;height:20px;accent-color:var(--acc);flex:none}
+.opt small{display:block;color:var(--muted);font-size:13px}
+.lines{background:var(--card);border-radius:16px;padding:8px 16px}
+.ln{display:grid;grid-template-columns:14px minmax(0,1fr) 96px;gap:4px 10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.ln:first-child{border-top:0}
+.ln .sw2{width:12px;height:12px;border-radius:3px}
+.ln .t{font-weight:600}.ln .d{grid-column:2/4;color:var(--muted);font-size:14px}
+.ln input{width:100%;min-height:40px;text-align:right;border-radius:8px;border:1.5px solid var(--line);background:var(--field);padding:4px 8px;font-size:16px;font-variant-numeric:tabular-nums}
+.ln .fx{text-align:right;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+@media(max-width:600px){.tl{--lw:96px}.stop{grid-template-columns:70px minmax(0,1fr) 84px 44px}.stop .city{grid-column:1/-1}.row2{grid-template-columns:1fr}.hd{display:none}.stat b{font-size:26px}}
+@media(prefers-reduced-motion:no-preference){.rt{stroke-dashoffset:0;transition:opacity .25s}}
+</style>
+</head>
+<body>
+<header class="wrap">
+  <div class="top">
+    <div>
+      <h1>Erasmus rotaları</h1>
+      <p class="sub">Paris çıkışlı gezi planları · 15 Ocak – 30 Haziran 2027 <span class="state" id="state">· yükleniyor…</span></p>
+    </div>
+    <div class="stats" id="stats"></div>
+  </div>
+  <nav class="tabs scroll" aria-label="Sekmeler"><a href="#" id="tHome">Rotalarım</a><a href="#oneriler" id="tOn">Önerilerim</a><a href="#yasam" id="tYa">Paris'te yaşam</a><a href="#fransizca" id="tFr">Cep Fransızcası</a><a href="#paris" id="tParis">Paris bütçesi</a></nav>
+</header>
+
+<main class="wrap" id="home">
+  <div class="mapbox">
+    <div class="chips" id="chips" role="toolbar" aria-label="Gezi seç"></div>
+    <div class="fig" id="fig"><svg id="map" role="img" aria-label="Rota haritası"></svg><div class="empty" id="empty" hidden><h2>Henüz rota yok</h2><p>İlk geziyi “Yeni gezi” ile ekle; çizgiler Paris'ten çıkıp buraya çizilecek.</p></div></div>
+    <div class="legend" id="legend"></div>
+  </div>
+  <p class="note">Harita: Natural Earth sınırları. Şehir adına dokununca rehberi açılır.</p>
+  <section style="margin-top:28px"><h2>Şehir rehberleri</h2><div class="gl" id="glist"><span class="note">Yükleniyor…</span></div></section>
+
+  <section>
+    <div class="bar"><h2>Dönem takvimi</h2></div>
+    <div class="tl" id="tl"></div>
+    <div id="evl"></div>
+  </section>
+
+  <section>
+    <div class="bar">
+      <h2>Geziler</h2>
+      <div class="seg" id="seg"></div>
+      <button class="btn pri" id="add">+ Yeni gezi</button>
+    </div>
+    <div class="grid" id="list"></div>
+  </section>
+</main>
+<main class="wrap" id="gv" hidden></main>
+<main class="wrap" id="pv" hidden></main>
+<main class="wrap" id="sv" hidden>
+  <div class="ghead" style="margin-bottom:16px"><h2 style="font-size:clamp(28px,4vw,40px)">Önerilerim</h2><p class="lead">Paris'ten kısa sürede ulaşılan Fransa içi ve yakın Alman şehirleri. Bunlar benim önerilerim; “Planıma ekle” dediklerin Rotalarım sekmesine geçer.</p></div>
+  <div class="mapbox"><div class="chips" id="ochips"></div><div class="fig"><svg id="omap" role="img" aria-label="Öneri haritası"></svg></div></div>
+  <div class="bar" style="margin-top:24px"><h2>Öneri rotalar</h2><div class="seg" id="oseg"></div></div>
+  <div class="grid" id="olist"></div>
+</main>
+<main class="wrap" id="yv" hidden></main>
+<main class="wrap" id="fv" hidden></main>
+<footer class="wrap">Bütçeler kişi başı tahmindir (€, Aralık 2026 fiyatlarıyla). Her durağın tutarı oraya ulaşımı ve o şehirde geçen günlerin tüm harcamasını kapsar: hostel ya da ucuz oda, yemek, şehir içi ulaşım, müze girişleri. Paris'e dönüş ayrı satırda. Erken alınan biletlerle düşebilir, son dakikada ve festival haftalarında %20–30 artabilir.</footer>
+
+<div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="edT">
+  <form class="sheet" id="ed" novalidate>
+    <h2 id="edT">Yeni gezi</h2>
+    <div class="f"><label for="eName">Gezi adı</label><input class="in" id="eName" placeholder="Örn. Benelüks hafta sonu"></div>
+    <div class="row2">
+      <div class="f"><label for="eStart">Çıkış tarihi</label><input class="in" type="date" id="eStart" min="2027-01-01" max="2027-07-31"></div>
+      <div class="f"><label for="eStatus">Durum</label><select class="in" id="eStatus"><option value="fikir">Fikir</option><option value="plan">Planlanıyor</option><option value="rezerve">Rezerve</option></select></div>
+    </div>
+    <div class="f"><span class="lbl">Renk</span><div class="sw" id="eColor"></div></div>
+    <div class="f"><span class="lbl">Duraklar (Paris'ten sonra, sırayla)</span>
+      <div class="stop hd"><span>Şehir</span><span>Gece</span><span>Ulaşım</span><span>€ (yol + günler)</span><span></span></div>
+      <div id="eStops"></div>
+      <button type="button" class="btn" id="eAddStop">+ Durak ekle</button>
+    </div>
+    <div class="row2">
+      <div class="f"><label for="eBack">Paris'e dönüş</label><select class="in" id="eBack"></select></div>
+      <div class="f"><label for="eBackCost">Dönüş € </label><input class="in" type="number" min="0" step="1" id="eBackCost" inputmode="numeric"></div>
+    </div>
+    <div class="f"><label for="eNotes">Notlar</label><textarea class="in" id="eNotes" rows="3" placeholder="Bilet linkleri, görülecek yerler, hatırlatmalar…"></textarea></div>
+    <div class="err" id="eErr" role="alert"></div>
+    <div class="foot">
+      <button type="button" class="btn danger" id="eDel">Sil</button>
+      <span style="display:flex;gap:8px"><button type="button" class="btn ghost" id="eCancel">Vazgeç</button><button type="submit" class="btn pri" id="eSave">Kaydet</button></span>
+    </div>
+  </form>
+</div>
+<datalist id="cities"></datalist>
+
+<script>
+/* My Daily Hub adapter. This page was built as a Claude artifact that kept its data in
+   claude.use('db'). Inside the hub (/rotalar) it gets the same API: guides, suggestions, calendar,
+   phrasebook and "Paris'te yaşam" come from content.json (exported from the artifact), while trips
+   and the Paris budget are saved to the hub account through window.parent.__hubErasmus.
+   Opened on its own (no hub around it) nothing is defined and the page runs without saving. */
+(function(){
+  let bridge=null;
+  try{bridge=window.parent!==window?window.parent.__hubErasmus||null:null}catch(e){bridge=null}
+  if(!bridge)return;
+  const contentP=fetch('content.json').then(r=>r.json());
+  const snap=docs=>({docs,metadata:{fromCache:false,hasPendingWrites:false}});
+  const docOf=(id,data)=>({id,exists:true,data:()=>data});
+  const dsnap=data=>({exists:data!=null,data:()=>data});
+  const tripSubs=[],budgetSubs=[];
+  async function emitTrips(){
+    try{const items=await bridge.list();const s=snap(items.filter(i=>i.kind==='trip').map(i=>docOf(i.id,i.data)));tripSubs.forEach(([ok])=>ok(s))}
+    catch(e){tripSubs.forEach(([,err])=>err&&err(e))}
+  }
+  async function budgetItem(){return(await bridge.list()).find(i=>i.kind==='paris_budget')||null}
+  async function emitBudget(){const b=await budgetItem(),c=await contentP;const s=dsnap(b?b.data:c.butce);budgetSubs.forEach(cb=>cb(s))}
+  const trips={
+    doc(id){const ref={id:id||null,
+      async set(body){ref.id=await bridge.save(ref.id,'trip',body);await emitTrips()},
+      async delete(){if(ref.id)await bridge.remove(ref.id);await emitTrips()}};return ref},
+    onSnapshot(ok,err){tripSubs.push([ok,err]);emitTrips();return()=>{}}
+  };
+  const readOnly=key=>({onSnapshot(ok,err){contentP.then(c=>ok(snap((c[key]||[]).map(d=>{const{id,...rest}=d;return docOf(id,rest)})))).catch(e=>err&&err(e));return()=>{}}});
+  const DOCS={'takvim/2027':'takvim','fransizca/temel':'fransizca','paris/yasam':'yasam'};
+  const db={
+    collection(n){return n==='trips'?trips:readOnly(n==='oneriler'||n==='guides'?n:'')},
+    doc(path){
+      if(path==='paris/butce')return{
+        onSnapshot(cb){budgetSubs.push(cb);emitBudget().catch(()=>{});return()=>{}},
+        async set(data){const b=await budgetItem();await bridge.save(b?b.id:null,'paris_budget',data)}};
+      const key=DOCS[path];
+      return{onSnapshot(cb,err){contentP.then(c=>cb(dsnap(key?c[key]:null))).catch(e=>err&&err(e));return()=>{}}};
+    }
+  };
+  window.claude={use:async n=>{if(n!=='db')throw new Error('unsupported');return db}};
+})();
+</script>
+<script>
+{
+const CITIES=[["Paris",48.857,2.352],["Londra",51.507,-0.128,"london"],["Brüksel",50.850,4.352,"brussels","bruxelles"],["Brugge",51.209,3.225,"bruges"],["Gent",51.054,3.717,"ghent"],["Anvers",51.219,4.402,"antwerp","antwerpen"],["Amsterdam",52.370,4.895],["Rotterdam",51.924,4.478],["Lahey",52.070,4.300,"den haag","the hague","la haye"],["Utrecht",52.091,5.122],["Tilburg",51.560,5.091],["Eindhoven",51.441,5.470],["Leuven",50.879,4.701,"louvain"],["Torino",45.070,7.687,"turin"],["Freiburg",47.999,7.842],["Bonn",50.737,7.098],["Heidelberg",49.399,8.672],["Trier",49.750,6.637],["Rouen",49.443,1.099],["Bayeux",49.276,-0.703],["Caen",49.183,-0.371],["Tours",47.394,0.685],["Amboise",47.412,0.982],["Düsseldorf",51.227,6.773],["Aachen",50.776,6.084],["Stuttgart",48.775,9.182],["Versailles",48.805,2.120],["Étretat",49.707,0.204,"etretat"],["Lüksemburg",49.611,6.130,"luxembourg"],["Köln",50.938,6.960,"cologne"],["Frankfurt",50.110,8.682],["Berlin",52.520,13.405],["Hamburg",53.551,9.994],["Münih",48.137,11.576,"munich","munchen"],["Prag",50.075,14.438,"prague","praha"],["Viyana",48.208,16.373,"vienna","wien"],["Salzburg",47.809,13.055],["Budapeşte",47.498,19.040,"budapest"],["Bratislava",48.149,17.107],["Krakov",50.065,19.945,"krakow"],["Varşova",52.230,21.012,"warsaw"],["Kopenhag",55.676,12.568,"copenhagen"],["Stockholm",59.329,18.069],["Oslo",59.914,10.752],["Helsinki",60.170,24.938],["Tallinn",59.437,24.754],["Riga",56.950,24.105],["Dublin",53.350,-6.260],["Edinburgh",55.953,-3.188],["Madrid",40.417,-3.704],["Barselona",41.385,2.173,"barcelona"],["Valensiya",39.470,-0.376,"valencia"],["Sevilla",37.389,-5.984,"seville"],["Granada",37.177,-3.599],["Lizbon",38.722,-9.139,"lisbon","lisboa"],["Porto",41.158,-8.629],["Roma",41.903,12.496,"rome"],["Floransa",43.770,11.256,"florence","firenze"],["Venedik",45.441,12.316,"venice","venezia"],["Milano",45.464,9.190,"milan"],["Napoli",40.852,14.268,"naples"],["Pisa",43.723,10.402],["Bologna",44.494,11.343],["Cenevre",46.204,6.143,"geneva","geneve"],["Lozan",46.520,6.633,"lausanne"],["Zürih",47.377,8.541,"zurich"],["Bern",46.948,7.447],["Interlaken",46.686,7.863],["Lyon",45.764,4.836],["Marsilya",43.297,5.370,"marseille"],["Nis",43.710,7.262,"nice"],["Monako",43.738,7.425,"monaco"],["Avignon",43.949,4.806],["Bordo",44.838,-0.579,"bordeaux"],["Toulouse",43.605,1.444],["Nantes",47.218,-1.554],["Rennes",48.117,-1.678],["Mont-Saint-Michel",48.636,-1.511],["Strazburg",48.573,7.752,"strasbourg"],["Kolmar",48.079,7.358,"colmar"],["Lille",50.629,3.057],["Annecy",45.899,6.129],["Reims",49.258,4.032],["Atina",37.984,23.728,"athens"],["İstanbul",41.008,28.978,"istanbul"],["Ljubljana",46.057,14.506],["Zagreb",45.815,15.982],["Dubrovnik",42.650,18.094],["Valletta",35.899,14.514,"malta"]];
+const norm=s=>String(s||'').toLocaleLowerCase('tr').replace(/ı/g,'i').normalize('NFD').replace(/[̀-ͯ]/g,'').trim();
+const IDX=new Map();for(const c of CITIES){IDX.set(norm(c[0]),c);for(const a of c.slice(3))IDX.set(norm(a),c)}
+const MODES={tren:['Tren',''],ucak:['Uçak','2 7'],otobus:['Otobüs','1 6'],araba:['Araba','10 5'],feribot:['Feribot','6 3 1 3']};
+const STATUS={fikir:'Fikir',plan:'Planlanıyor',rezerve:'Rezerve'};
+const COLORS=['#7dffb3','#d9b8ff','#c6f26b','#4fe0c0','#f0c9ff','#a8ffd9','#b99cff','#ffffff'];
+const HOME={city:'Paris',lat:48.857,lon:2.352};
+const SEM=['2027-01-15','2027-06-30'];
+const AY=['Oca','Şub','Mar','Nis','May','Haz','Tem','Ağu','Eyl','Eki','Kas','Ara'];
+const $=id=>document.getElementById(id);
+const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>{const n=Number(v);return isFinite(n)&&n>0?n:0};
+const pd=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||'');return m?new Date(+m[1],m[2]-1,+m[3]):null};
+const fmt=d=>d?d.getDate()+' '+AY[d.getMonth()]:'';
+const addD=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+const eur=n=>'€'+Math.round(n).toLocaleString('tr-TR');
+const look=n=>IDX.get(norm(n));
+const pos=s=>{if(isFinite(+s.lat)&&isFinite(+s.lon)&&s.lat!==''&&s.lat!=null)return{lat:+s.lat,lon:+s.lon};const c=look(s.city);return c?{lat:c[1],lon:c[2]}:null};
+const stops=t=>Array.isArray(t.stops)?t.stops.filter(s=>s&&s.city):[];
+const nights=t=>stops(t).reduce((a,s)=>a+num(s.nights),0);
+const cost=t=>stops(t).reduce((a,s)=>a+num(s.cost),0)+(t.back==='yok'?0:num(t.backCost));
+const color=(t,i)=>COLORS.includes(t.color)?t.color:COLORS[i%COLORS.length];
+
+let PB=null,pRef=null,pBusy=false,OTR=[],osel=null,ofilt='all',YS=null,TK=null,FR=null,frq='';
+let trips=[],sel=null,filt='all',col=null,editing=null,LAND=null,GUIDES=new Map(),gLoaded=false;
+const slug=n=>norm(n).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const gOf=n=>GUIDES.get(slug(n))||(look(n)&&GUIDES.get(slug(look(n)[0])));
+const SEC=[['gezi','Gezilecek yerler'],['yemek','Yemek'],['konaklama','Konaklama'],['etkinlik','Etkinlik'],['ulasim','Ulaşım']];
+fetch('europe.json').then(r=>r.json()).then(a=>{LAND=a.map(r=>{let x0=180,x1=-180,y0=90,y1=-90;for(let i=0;i<r.length;i+=2){x0=Math.min(x0,r[i]);x1=Math.max(x1,r[i]);y0=Math.min(y0,r[i+1]);y1=Math.max(y1,r[i+1])}return{r,b:[x0,x1,y0,y1]}});draw()}).catch(()=>{});
+
+for(const c of CITIES){const o=document.createElement('option');o.value=c[0];$('cities').append(o)}
+$('legend').innerHTML=Object.values(MODES).map(([l,d])=>`<span><svg width="34" height="8"><line x1="1" y1="4" x2="33" y2="4" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-dasharray="${d}"/></svg>${l}</span>`).join('')+'<span><svg width="18" height="18"><circle cx="9" cy="9" r="6" fill="none" stroke="#fff" stroke-width="3"/></svg>Paris (üs)</span>';
+$('seg').innerHTML=[['all','Tümü'],...Object.entries(STATUS)].map(([k,l])=>`<button data-f="${k}" aria-pressed="${k==='all'}">${l}</button>`).join('');
+
+function sorted(){const a=trips.map((t,i)=>({...t,_c:color(t,i)}));a.sort((x,y)=>(x.start||'9')<(y.start||'9')?-1:(x.start||'9')>(y.start||'9')?1:0);return a}
+function visible(){return sorted().filter(t=>filt==='all'||t.status===filt)}
+
+function render(){
+  const all=sorted(),v=visible();
+  const cities=new Set();all.forEach(t=>stops(t).forEach(s=>cities.add(norm(s.city))));
+  $('stats').innerHTML=[[all.length,'gezi'],[cities.size,'şehir'],[all.reduce((a,t)=>a+nights(t),0),'gece dışarıda'],[eur(all.reduce((a,t)=>a+cost(t),0)),'tahmini bütçe']].map(([b,s])=>`<div class="stat"><b>${esc(b)}</b><span>${s}</span></div>`).join('');
+  $('chips').innerHTML=`<button class="chip" data-s="" aria-pressed="${!sel}">Tümü</button>`+v.map(t=>`<button class="chip" data-s="${esc(t.id)}" aria-pressed="${sel===t.id}"><span class="dot" style="background:${t._c}"></span>${esc(t.name||'Adsız gezi')}</button>`).join('');
+  $('empty').hidden=all.length>0;
+  const gs=guideOrder();$('glist').innerHTML=gs.length?gs.map(g=>`<a class="gchip" href="#rehber-${esc(g._id)}">${esc(g.city)}</a>`).join(''):`<span class="note">${gLoaded?'Henüz rehber yok.':'Yükleniyor…'}</span>`;
+  draw();timeline(v);list(v);
+}
+
+const svg=$('map');
+function draw(){drawOn(svg,visible(),sel)}
+function drawOn(svg,v,sel){
+  const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;
+  const small=W<520;
+  const pts=[HOME];v.forEach(t=>stops(t).forEach(s=>{const p=pos(s);if(p)pts.push(p)}));
+  let lo0,lo1,la0,la1;
+  if(pts.length<2){lo0=-9;lo1=22;la0=38;la1=58}else{lo0=Math.min(...pts.map(p=>p.lon));lo1=Math.max(...pts.map(p=>p.lon));la0=Math.min(...pts.map(p=>p.lat));la1=Math.max(...pts.map(p=>p.lat));const cl=(lo0+lo1)/2,ca=(la0+la1)/2,sl=Math.max(lo1-lo0,8),sa=Math.max(la1-la0,5);lo0=cl-sl/2;lo1=cl+sl/2;la0=ca-sa/2;la1=ca+sa/2}
+  const k=Math.cos((la0+la1)/2*Math.PI/180),P=small?34:60;
+  const sc=Math.min((W-2*P)/((lo1-lo0)*k),(H-2*P)/(la1-la0));
+  const ox=W/2-((lo0+lo1)/2)*k*sc,oy=H/2+((la0+la1)/2)*sc;
+  const X=lon=>ox+lon*k*sc,Y=lat=>oy-lat*sc;
+  let g='';
+  const gl0=Math.floor((ox*-1)/(k*sc)/5)*5-5,gl1=Math.ceil((W-ox)/(k*sc)/5)*5+5,ga0=Math.floor((oy-H)/sc/5)*5-5,ga1=Math.ceil(oy/sc/5)*5+5;
+  for(let l=gl0;l<=gl1;l+=5)g+=`<line x1="${X(l)}" y1="0" x2="${X(l)}" y2="${H}"/>`;
+  for(let a=ga0;a<=ga1;a+=5)g+=`<line x1="0" y1="${Y(a)}" x2="${W}" y2="${Y(a)}"/>`;
+  let land='';
+  if(LAND){const vx0=(0-ox)/(k*sc),vx1=(W-ox)/(k*sc),vy0=(oy-H)/sc,vy1=oy/sc;for(const {r,b} of LAND){if(b[1]<vx0||b[0]>vx1||b[3]<vy0||b[2]>vy1)continue;let d='';for(let i=0;i<r.length;i+=2)d+=(i?'L':'M')+X(r[i]).toFixed(1)+' '+Y(r[i+1]).toFixed(1);land+=d+'Z'}}
+  let out=`<path d="${land}" fill="var(--land)" stroke="rgba(255,255,255,.3)" stroke-width=".8" stroke-linejoin="round"/><g stroke="rgba(255,255,255,.06)" stroke-width="1">${g}</g>`;
+  const order=[...v].sort((a,b)=>(a.id===sel)-(b.id===sel));
+  const seen=new Map(),lw=small?3:4;
+  for(const t of order){
+    const ss=stops(t),seq=[HOME,...ss.map(pos)];const modes=ss.map(s=>s.mode);
+    if(t.back!=='yok'){seq.push(HOME);modes.push(t.back||'tren')}
+    const dim=sel&&sel!==t.id,w=sel===t.id?lw+2:lw;
+    let prev=null;
+    seq.forEach((p,i)=>{if(!p){return}if(prev){const m=MODES[modes[i-1]]||MODES.tren;const x1=X(prev.lon),y1=Y(prev.lat),x2=X(p.lon),y2=Y(p.lat);const mx=(x1+x2)/2-(y2-y1)*.12,my=(y1+y2)/2+(x2-x1)*.12;out+=`<path class="rt" d="M${x1} ${y1}Q${mx} ${my} ${x2} ${y2}" fill="none" stroke="${t._c}" stroke-width="${w}" stroke-linecap="round" stroke-dasharray="${m[1]}" opacity="${dim?.18:1}"/>`}prev=p});
+    ss.forEach(s=>{const p=pos(s);if(!p)return;const key=norm(s.city);const e=seen.get(key)||{p,name:s.city,dim:true};if(!dim)e.dim=false;seen.set(key,e)});
+  }
+  const hx=X(HOME.lon),hy=Y(HOME.lat),fs=small?12:14,cw=fs*.56,boxes=[];
+  const hit=b=>b[0]<4||b[2]>W-4||b[1]<4||b[3]>H-4||boxes.some(o=>b[0]<o[2]&&b[2]>o[0]&&b[1]<o[3]&&b[3]>o[1]);
+  boxes.push([hx+(small?14:18),hy-(small?26:34),hx+(small?82:104),hy-(small?6:8)],[hx-14,hy-14,hx+14,hy+14]);
+  const es=[...seen.values()].filter(e=>norm(e.name)!=='paris').map(e=>({...e,x:X(e.p.lon),y:Y(e.p.lat)}));
+  es.forEach(e=>boxes.push([e.x-5,e.y-5,e.x+5,e.y+5]));
+  let dots='',labs='';
+  for(const e of es.sort((a,b)=>a.y-b.y)){
+    const w=String(e.name).length*cw+4,{x,y}=e;
+    const cand=[[x+9,y+fs*.35,'start',[x+8,y-fs*.6,x+10+w,y+fs*.5]],[x-9,y+fs*.35,'end',[x-10-w,y-fs*.6,x-8,y+fs*.5]],[x,y-10,'middle',[x-w/2,y-10-fs,x+w/2,y-8]],[x,y+fs+8,'middle',[x-w/2,y+7,x+w/2,y+fs+9]]];
+    const c=cand.find(c=>!hit(c[3]))||cand[0];boxes.push(c[3]);
+    const ga=gOf(e.name)?` data-g="${esc(gOf(e.name)._id)}"`:'';
+    dots+=`<g opacity="${e.dim?.35:1}"${ga}><circle cx="${x}" cy="${y}" r="${small?4.5:5.5}" fill="#fff" stroke="var(--cob2)" stroke-width="2.5"/></g>`;
+    labs+=`<g opacity="${e.dim?.35:1}"${ga}><text x="${c[0]}" y="${c[1]}" text-anchor="${c[2]}" fill="#fff" stroke="var(--cob2)" stroke-width="4" paint-order="stroke" font-size="${fs}" font-weight="600" font-family="Barlow,sans-serif">${esc(e.name)}</text></g>`;
+  }
+  out+=dots+labs;
+  out+=`<circle cx="${hx}" cy="${hy}" r="${small?11:14}" fill="var(--cob2)" stroke="#fff" stroke-width="4"/><circle cx="${hx}" cy="${hy}" r="${small?3:4}" fill="#fff"/><text x="${hx+(small?16:20)}" y="${hy-(small?10:14)}" fill="#fff" stroke="var(--cob2)" stroke-width="5" paint-order="stroke" font-size="${small?17:22}" font-weight="700" font-family="Barlow Condensed,sans-serif">PARIS</text>`;
+  svg.innerHTML=out;
+}
+const ro=new ResizeObserver(draw);ro.observe(svg);
+const ro2=new ResizeObserver(()=>{if(!$('sv').hidden)drawO()});ro2.observe($('omap'));
+
+const arr=a=>Array.isArray(a)?a:[];
+function conflicts(t){const s=pd(t.start);if(!s||!TK)return[];const e=addD(s,Math.max(nights(t),1));return arr(TK.akademik).filter(x=>(x.tur==='sinav'||x.tur==='oryantasyon')&&pd(x.bas)&&pd(x.bas)<e&&addD(pd(x.bit||x.bas),1)>s)}
+function timeline(v){
+  const a=pd(SEM[0]),b=pd(SEM[1]),span=(b-a)/864e5+1;
+  const pct=d=>Math.max(0,Math.min(100,((d-a)/864e5)/span*100));
+  let m='';for(let i=0;i<6;i++){const d=new Date(2027,i,i===0?15:1);m+=`<span style="left:${pct(d)}%">${AY[i]}</span>`}
+  const K=TK||{},ak=arr(K.akademik),tt=arr(K.tatiller),ev=arr(K.etkinlikler);
+  const blk=(x,cls,key)=>{const s=pd(x.bas);if(!s)return'';const e=addD(pd(x.bit)||s,1),l=pct(s),w=Math.max(pct(e)-l,.9);return`<button class="blk ${cls}" data-ev="${key}" style="left:${l}%;width:${w}%" aria-label="${esc(x.ad)}"></button>`};
+  const lanes=[];ev.forEach((x,i)=>{const s=pd(x.bas),e=addD(pd(x.bit)||s,1);if(!s)return;let L=lanes.findIndex(l=>l.every(o=>o.e<=s||o.s>=e));if(L<0){lanes.push([]);L=lanes.length-1}lanes[L].push({s,e,i})});
+  const order=ak.map((x,i)=>[x,i]).sort((p,q)=>(p[0].tur==='ders'?0:1)-(q[0].tur==='ders'?0:1));
+  const ctx=(ak.length||tt.length||ev.length)?`<div class="tlrow ctx"><span class="lab">Sciences Po</span>${order.map(([x,i])=>blk(x,'k-'+esc(x.tur),'a:'+i)).join('')}</div><div class="tlrow ctx"><span class="lab">Tatil · resmî</span>${tt.map((x,i)=>blk(x,'k-'+esc(x.tur||'tatil'),'t:'+i)).join('')}</div>${lanes.map((l,n)=>`<div class="tlrow ctx"><span class="lab">${n?'':'Etkinlikler'}</span>${l.map(o=>blk(ev[o.i],'k-ev','e:'+o.i)).join('')}</div>`).join('')}`:'';
+  const dated=v.filter(t=>pd(t.start)),und=v.length-dated.length;
+  const rows=dated.map(t=>{const s=pd(t.start),e=addD(s,Math.max(nights(t),1));const l=pct(s),w=Math.max(pct(e)-l,1.2);const cf=conflicts(t).length;return`<div class="tlrow"><span class="lab">${esc(t.name||'Adsız gezi')}</span><button class="blk${cf?' cf':''}" data-s="${esc(t.id)}" style="left:${l}%;width:${w}%;background:${t._c}" aria-label="${esc((t.name||'Gezi')+', '+fmt(s)+' – '+fmt(e)+(cf?', sınavla çakışıyor':''))}"></button></div>`}).join('');
+  const leg=[['k-ders','Ders dönemi'],['k-oryantasyon','Oryantasyon'],['k-tatil','Tatil'],['k-ara','Ara sınav (FR)'],['k-tekrar','Telafi/tekrar'],['k-sinav','Sınav'],['k-resmi','Resmî tatil'],['k-okul','Paris okul tatili'],['k-ev','Etkinlik']];
+  $('tl').innerHTML=`<div class="months">${m}</div><div class="tlrows">${ctx}${rows?'<div class="tlsep"></div>'+rows:''}</div>
+  <div class="leg">${leg.map(([c,l])=>`<span><i class="${c}"></i>${l}</span>`).join('')}<span><i class="cfk"></i>Sınavla çakışan gezi</span></div>
+  <p class="note" id="tlinfo" aria-live="polite">${ctx?'Bir bloğa dokun, ayrıntısı burada görünsün.':''} ${dated.length?'':'Tarihli gezi yok; gezilere tarih verince burada görünür.'}${und?` ${und} gezinin tarihi henüz yok.`:''}</p>`;
+  evlist();
+}
+function evInfo(key){const [g,i]=key.split(':'),K=TK||{},x=arr(g==='a'?K.akademik:g==='t'?K.tatiller:K.etkinlikler)[+i];if(!x)return;const s=pd(x.bas),e=pd(x.bit);const gd=x.sehir&&gOf(x.sehir);$('tlinfo').innerHTML=`<b>${esc(x.ad)}</b> · ${fmt(s)}${e&&+e!==+s?' – '+fmt(e):''}${x.sehir?' · '+(gd?`<a class="rl" href="#rehber-${esc(gd._id)}">${esc(x.sehir)}</a>`:esc(x.sehir)):''}${x.not?' · '+esc(x.not):''}`}
+function evlist(){
+  const el=$('evl');if(!el)return;const ev=arr((TK||{}).etkinlikler).filter(x=>pd(x.bas)).sort((p,q)=>pd(p.bas)-pd(q.bas));
+  if(!ev.length){el.innerHTML='';return}
+  const fin=arr((TK||{}).akademik).filter(x=>x.tur==='sinav');
+  el.innerHTML=`<h2 style="margin-top:32px">Dönemdeki etkinlikler</h2><div class="lines" style="margin-top:12px">${ev.map(x=>{const s=pd(x.bas),e=pd(x.bit)||s,ee=addD(e,1);const g=x.sehir&&gOf(x.sehir);const plan=trips.some(t=>{const ts=pd(t.start);if(!ts)return false;const te=addD(ts,Math.max(nights(t),1));return ts<ee&&te>s&&stops(t).some(z=>norm(z.city)===norm(x.sehir))});const sv=fin.some(f=>pd(f.bas)<ee&&addD(pd(f.bit),1)>s);return`<div class="ln ev"><span class="d0">${fmt(s)}${+e!==+s?'<br>– '+fmt(e):''}</span><span class="t">${esc(x.ad)}${x.sehir?` · ${g?`<a class="rl" href="#rehber-${esc(g._id)}">${esc(x.sehir)}</a>`:esc(x.sehir)}`:''}</span><span class="fx">${plan?'<span class="tag rezerve">Planında</span>':sv?'<span class="tag warn">Sınav dönemi</span>':''}</span>${x.not?`<span class="d">${esc(x.not)}</span>`:''}</div>`}).join('')}</div>`;
+}
+
+function list(v){
+  if(!v.length){$('list').innerHTML=`<div class="blank">${trips.length?'Bu filtrede gezi yok.':'Henüz gezi eklenmedi. “+ Yeni gezi” ile başla.'}</div>`;return}
+  $('list').innerHTML=v.map(t=>card(t,'plan')).join('');
+}
+function card(t,mode){{
+    const ss=stops(t),s=pd(t.start),n=nights(t),e=s?addD(s,n):null;
+    const route=['Paris',...ss.map(x=>x.city),...(t.back==='yok'?[]:['Paris'])].map(c=>{const g=c!=='Paris'&&gOf(c);return g?`<a class="rl" href="#rehber-${esc(g._id)}">${esc(c)}</a>`:esc(c)}).join(' → ');
+    const rows=ss.map(x=>`<tr><td>${esc((MODES[x.mode]||MODES.tren)[0])}</td><td>${esc(x.city)}${pos(x)?'':' <span class="meta">(konum yok)</span>'}</td><td class="n">${num(x.nights)} gece</td><td class="n">${num(x.cost)?eur(num(x.cost)):'–'}</td></tr>`).join('')+(t.back==='yok'?'':`<tr><td>${esc((MODES[t.back]||MODES.tren)[0])}</td><td>Paris'e dönüş</td><td></td><td class="n">${num(t.backCost)?eur(num(t.backCost)):'–'}</td></tr>`);
+    return`<article class="card${(mode==='oneri'?osel:sel)===t.id?' on':''}"><div class="ch"><span class="dot" style="background:${t._c}"></span><h3>${esc(t.name||'Adsız gezi')}</h3>${mode==='oneri'?`<span class="tag">${esc(t.tur||'Öneri')}</span>`:`<span class="tag ${esc(t.status)}">${esc(STATUS[t.status]||'Fikir')}</span>`}</div>
+    <div class="meta">${s?`${fmt(s)} → ${fmt(e)} · `:'Tarih yok · '}${n} gece</div>${mode==='plan'&&conflicts(t).length?`<div class="warn">Çakışma: ${conflicts(t).map(x=>esc(x.ad)).join(', ')}</div>`:''}<div class="route">${route}</div>
+    ${ss.length?`<table><thead><tr><th>Ulaşım</th><th>Durak</th><th class="n">Kalış</th><th class="n">€</th></tr></thead><tbody>${rows}</tbody></table>`:''}
+    <div class="tot"><span>Tahmini toplam</span><span>${eur(cost(t))}</span></div>
+    ${t.notes?`<div class="meta" style="white-space:pre-wrap">${esc(t.notes)}</div>`:''}
+    <div class="acts">${mode==='oneri'?(trips.some(x=>x.oneriId===t.id)?'<span class="tag rezerve">Planında</span>':`<button class="btn pri" data-addo="${esc(t.id)}">Planıma ekle</button>`)+`<button class="btn ghost" data-os="${esc(t.id)}">Haritada göster</button>`:`<button class="btn" data-edit="${esc(t.id)}">Düzenle</button><button class="btn ghost" data-s="${esc(t.id)}">Haritada göster</button>`}</div></article>`}}
+
+function guideOrder(){const seen=[],out=[];sorted().forEach(t=>stops(t).forEach(s=>{const g=gOf(s.city);if(g&&!seen.includes(g)){seen.push(g);out.push(g)}}));for(const g of GUIDES.values())if(!seen.includes(g))out.push(g);return out}
+function route(){
+  const h=location.hash.slice(1),m=/^rehber-([a-z0-9-]+)$/.exec(h);
+  const tab=['paris','oneriler','yasam','fransizca'].includes(h)?h:(m?'rehber':'home');
+  [['tHome','home'],['tOn','oneriler'],['tYa','yasam'],['tFr','fransizca'],['tParis','paris']].forEach(([id,k])=>$(id).setAttribute('aria-current',tab===k?'page':'false'));
+  for(const [id,k] of [['home','home'],['sv','oneriler'],['yv','yasam'],['fv','fransizca'],['pv','paris'],['gv','rehber']])$(id).hidden=tab!==k;
+  if(tab==='paris'){paris();return}
+  if(tab==='oneriler'){renderO();return}
+  if(tab==='yasam'){yasam();return}
+  if(tab==='fransizca'){fransizca();return}
+  if(!m){draw();return}
+  const g=GUIDES.get(m[1]);
+  if(!g){$('gv').innerHTML=`<a class="back" href="#">← Rotalara dön</a><p class="blank">${gLoaded?'Bu şehir için rehber bulunamadı.':'Rehber yükleniyor…'}</p>`;return}
+  const inTrips=sorted().filter(t=>stops(t).some(s=>gOf(s.city)===g));
+  const list=a=>Array.isArray(a)?a:[];
+  $('gv').innerHTML=`<a class="back" href="#">← Rotalara dön</a>
+  <div class="ghead"><h1>${esc(g.city)}</h1><p class="sub">${esc(g.country||'')}${inTrips.length?' · '+inTrips.map(t=>esc(t.name)).join(', '):''}</p>${g.intro?`<p class="lead">${esc(g.intro)}</p>`:''}</div>
+  <nav class="gnav scroll" role="tablist">${SEC.filter(([k])=>list(g[k]).length).map(([k,l])=>`<button type="button" role="tab" data-jump="g-${k}">${l}</button>`).join('')}${list(g.ipuclari).length?'<button type="button" role="tab" data-jump="g-ip">Bilmen gerekenler</button>':''}</nav>
+  ${SEC.filter(([k])=>list(g[k]).length).map(([k,l])=>`<section class="gsec" id="g-${k}"><h2>${l}</h2><ul class="items">${list(g[k]).map(it=>{const i=String(it).indexOf(' — ');return i>0?`<li><b>${esc(String(it).slice(0,i))}</b>${esc(String(it).slice(i+3))}</li>`:`<li>${esc(it)}</li>`}).join('')}</ul></section>`).join('')}
+  ${list(g.ipuclari).length?`<div class="tips gsec" id="g-ip"><h2>Bilmen gerekenler</h2><ul>${list(g.ipuclari).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}
+  <section><h2>Diğer şehirler</h2><div class="gl">${guideOrder().map(o=>`<a class="gchip${o===g?' on':''}" href="#rehber-${esc(o._id)}">${esc(o.city)}</a>`).join('')}</div></section>
+  <p class="note">Öneriler genel bilgidir; fiyat, açılış saati ve bilet kurallarını gitmeden resmi sitelerden kontrol et.</p>`;
+  tabsInit($('gv'));
+}
+const PCOL=['#ffffff','#1f9a62','#7dffb3','#b99cff','#c6f26b','#4fe0c0','#d9b8ff','#f0c9ff','#a8ffd9','#8a6cd1','#2fbf7a','#e7e0f3'];
+function pcalc(b){
+  const L=Array.isArray(b.lines)?b.lines:[],mo=num(b.months)||5.5;
+  const pass=b.pass==='navigo'?'navigo':'imagine';
+  const trans=pass==='navigo'?num(b.navigoMonth)*Math.ceil(mo)/mo:num(b.imagineTotal)/mo;
+  const rows=L.filter(l=>!l.auto).map(l=>({...l,v:l.k==='ulasim'?trans:(l.k==='kahvalti'&&b.breakfastIncluded)?0:num(l.amount)}));
+  const sub=rows.reduce((a,r)=>a+r.v,0),buf=Math.round(sub*.1);
+  rows.push({k:'tampon',label:'Beklenmedik giderler (%10)',note:'Fiyat artışı, bozulan bir şey, plansız bir akşam.',v:buf,auto:true});
+  const month=sub+buf,once=(Array.isArray(b.once)?b.once:[]).reduce((a,o)=>a+num(o.amount),0);
+  return{rows,month,mo,once,day:month/30.4,sem:month*mo+once,trans}
+}
+function paris(){
+  const v=$('pv');
+  if(!PB){v.innerHTML=`<p class="blank">${col?'Bütçe yükleniyor…':'Bu görünümde bütçe verisi yok.'}</p>`;return}
+  const c=pcalc(PB),tripsT=trips.reduce((a,t)=>a+cost(t),0);
+  const act=document.activeElement&&document.activeElement.dataset?document.activeElement.dataset.pk:null;
+  v.innerHTML=`<div class="pb"><div>
+   <div class="big"><span>Paris'te aylık yaşam (kira hariç)</span><div class="n">${eur(c.month)}</div>
+    <div class="row"><div><b>${eur(c.day)}</b><span>günlük</span></div><div><b>${eur(c.sem)}</b><span>dönem boyu (${String(c.mo).replace('.',',')} ay + ilk kurulum)</span></div><div><b>${eur(c.sem+tripsT)}</b><span>geziler dahil toplam</span></div></div>
+    <div class="stackbar" aria-hidden="true">${c.rows.filter(r=>r.v>0).map((r,i)=>`<i style="width:${r.v/c.month*100}%;background:${PCOL[i%PCOL.length]};${i%PCOL.length===0?'box-shadow:inset 0 0 0 1px rgba(255,255,255,.5)':''}"></i>`).join('')}</div></div>
+   <div class="opt">
+    <label><input type="checkbox" id="pBf"${PB.breakfastIncluded?' checked':''}><span>Ecla kahvaltı veriyor<small>İşaretliyken kahvaltı satırı sayılmaz. Öğrenci kiralamasına dahil mi, Ecla'ya sor.</small></span></label>
+    <label><input type="radio" name="pPass" value="imagine"${PB.pass!=='navigo'?' checked':''}><span>Imagine R Étudiant · ${eur(num(PB.imagineTotal))}/yıl<small>26 yaş altı, Île-de-France'ta oturan öğrenci. 1 Ocak'tan başlatılabilir; 9 taksit de mümkün. Ayda ~${eur(num(PB.imagineTotal)/c.mo)}.</small></span></label>
+    <label><input type="radio" name="pPass" value="navigo"${PB.pass==='navigo'?' checked':''}><span>Navigo Mois · ${eur(num(PB.navigoMonth))}/ay<small>Sınırsız, tüm bölgeler. Imagine R'a uymazsan yedek plan.</small></span></label>
+   </div>
+   <section style="margin-top:24px"><h2>İlk kurulum (bir kerelik)</h2><div class="lines" style="margin-top:12px">${(PB.once||[]).map(o=>`<div class="ln"><span></span><span class="t">${esc(o.label)}</span><span class="fx">${eur(num(o.amount))}</span>${o.note?`<span class="d">${esc(o.note)}</span>`:''}</div>`).join('')}</div></section>
+  </div><div>
+   <h2>Aylık kalemler</h2><p class="note" style="margin:6px 0 12px">Rakamları değiştirebilirsin, toplam anında güncellenir ve kaydedilir.</p>
+   <div class="lines">${c.rows.map((r,i)=>{const fixed=r.auto||r.k==='ulasim'||(r.k==='kahvalti'&&PB.breakfastIncluded);return`<div class="ln"><span class="sw2" style="background:${r.v>0?PCOL[c.rows.filter(x=>x.v>0).indexOf(r)%PCOL.length]:'transparent'};box-shadow:0 0 0 1px var(--line)"></span><span class="t">${esc(r.label)}</span>${fixed?`<span class="fx">${eur(r.v)}</span>`:`<input type="number" min="0" step="5" inputmode="numeric" data-pk="${esc(r.k)}" value="${num(r.amount)}" aria-label="${esc(r.label)} aylık €">`}${r.note?`<span class="d">${esc(r.note)}</span>`:''}</div>`}).join('')}</div>
+   <p class="note">Kira burada yok (konaklama hazır). Fiyatlar 2026 tarifeleri; Navigo ve Imagine R'ın 2027 fiyatları henüz açıklanmadı, küçük bir artış olabilir.</p>
+  </div></div>`;
+  if(act){const el=v.querySelector(`[data-pk="${act}"]`);if(el)el.focus()}
+}
+async function psave(){if(!pRef||pBusy)return;pBusy=true;try{await pRef.set(JSON.parse(JSON.stringify(PB)))}catch{state('bütçe kaydedilemedi')}pBusy=false}
+$('pv').addEventListener('input',e=>{const k=e.target.dataset.pk;if(!k)return;const l=PB.lines.find(x=>x.k===k);if(l){l.amount=Math.max(0,Number(e.target.value)||0);const c=pcalc(PB);const big=$('pv').querySelector('.big .n');if(big)big.textContent=eur(c.month)}});
+$('pv').addEventListener('change',e=>{if(e.target.dataset.pk){paris();psave();return}if(e.target.id==='pBf'){PB.breakfastIncluded=e.target.checked;paris();psave();return}if(e.target.name==='pPass'){PB.pass=e.target.value;paris();psave()}});
+function oSorted(){return OTR.map((t,i)=>({...t,_c:COLORS.includes(t.color)?t.color:COLORS[i%COLORS.length]})).sort((a,b)=>(a.sira||99)-(b.sira||99))}
+function oVis(){return oSorted().filter(t=>ofilt==='all'||t.bolge===ofilt)}
+function drawO(){drawOn($('omap'),oVis(),osel)}
+function renderO(){
+  const v=oVis();
+  $('oseg').innerHTML=[['all','Tümü'],['fransa','Fransa'],['almanya','Almanya ve yakını'],['benelux','Belçika']].map(([k,l])=>`<button data-of="${k}" aria-pressed="${ofilt===k}">${l}</button>`).join('');
+  $('ochips').innerHTML=`<button class="chip" data-os="" aria-pressed="${!osel}">Tümü</button>`+v.map(t=>`<button class="chip" data-os="${esc(t.id)}" aria-pressed="${osel===t.id}"><span class="dot" style="background:${t._c}"></span>${esc(t.name)}</button>`).join('');
+  $('olist').innerHTML=v.length?v.map(t=>card(t,'oneri')).join(''):`<div class="blank">${OTR.length?'Bu filtrede öneri yok.':'Öneriler yükleniyor…'}</div>`;
+  drawO();
+}
+function yasam(){
+  const v=$('yv'),g=YS;
+  if(!g){v.innerHTML=`<p class="blank">${col?'Yükleniyor…':'Bu görünümde veri yok.'}</p>`;return}
+  const B=Array.isArray(g.bolumler)?g.bolumler:[];
+  v.innerHTML=`<div class="ghead"><h2 style="font-size:clamp(28px,4vw,40px)">${esc(g.baslik||"Paris'te yaşam")}</h2>${g.alt?`<p class="sub">${esc(g.alt)}</p>`:''}${g.intro?`<p class="lead">${esc(g.intro)}</p>`:''}</div>
+  <nav class="gnav scroll" role="tablist">${B.map((b,i)=>`<button type="button" role="tab" data-jump="y-${i}">${esc(b.kisa||b.baslik)}</button>`).join('')}</nav>
+  ${B.map((b,i)=>`<section class="gsec" id="y-${i}"><h2>${esc(b.baslik)}</h2>${b.not?`<p class="note" style="font-size:15px">${esc(b.not)}</p>`:''}<ul class="items">${(Array.isArray(b.items)?b.items:[]).map(it=>{const x=String(it),k=x.indexOf(' — ');return k>0?`<li><b>${esc(x.slice(0,k))}</b>${esc(x.slice(k+3))}</li>`:`<li>${esc(x)}</li>`}).join('')}</ul></section>`).join('')}
+  ${Array.isArray(g.kaynaklar)&&g.kaynaklar.length?`<div class="tips gsec"><h2>Kaynaklar</h2><ul>${g.kaynaklar.filter(u=>/^https:\/\//.test(u)).map(u=>`<li><a class="rl" href="${esc(u)}">${esc(u.replace(/^https:\/\/(www\.)?/,'').split('/')[0])}</a></li>`).join('')}</ul></div>`:''}
+  <p class="note">Bilgiler Aralık 2026 itibarıyladır; saatleri ve kuralları gitmeden kontrol et.</p>`;
+  tabsInit(v,v.dataset.tab);
+}
+function fransizca(){
+  const v=$('fv');if(!FR){v.innerHTML=`<p class="blank">${col?'Yükleniyor…':'Bu görünümde veri yok.'}</p>`;return}
+  const K=arr(FR.kategoriler);
+  if(!v.dataset.built){v.dataset.built='1';v.innerHTML=`<div class="ghead"><h2 style="font-size:clamp(28px,4vw,40px)">Cep Fransızcası</h2><p class="lead">${esc(FR.intro||'')}</p></div><input class="fr-s" id="frS" type="search" placeholder="Ara: eczane, bilet, hesap…" aria-label="İfade ara"><nav class="gnav scroll" id="frN" role="tablist"></nav><div id="frL"></div>`;$('frS').addEventListener('input',e=>{frq=norm(e.target.value);frList()})}
+  frList();
+}
+function frList(){const K=arr(FR&&FR.kategoriler);const q=frq;
+  const ks=K.map((k,i)=>({k,i,its:arr(k.ifadeler).filter(x=>!q||norm(x.fr+' '+x.tr+' '+(x.oku||'')).includes(q))})).filter(o=>o.its.length);
+  $('frN').innerHTML=ks.map(o=>`<button type="button" role="tab" data-jump="fr-${o.i}">${esc(o.k.ad)}</button>`).join('');
+  $('frL').innerHTML=ks.length?ks.map(o=>`<section class="gsec" id="fr-${o.i}"><h2>${esc(o.k.ad)}</h2>${o.k.not?`<p class="note" style="font-size:15px">${esc(o.k.not)}</p>`:''}<div class="phs">${o.its.map(x=>`<div class="ph"><span class="f" lang="fr">${esc(x.fr)}</span>${x.oku?`<span class="o">${esc(x.oku)}</span>`:''}<span class="tr">${esc(x.tr)}</span></div>`).join('')}</div></section>`).join(''):'<p class="blank">Sonuç yok.</p>';$('frN').hidden=!!q;if(!q)tabsInit($('fv'),$('fv').dataset.tab)}
+function showTab(root,id){if(!root)return;root.dataset.tab=id;root.querySelectorAll('.gnav [data-jump]').forEach(b=>{const on=b.dataset.jump===id;b.setAttribute('aria-selected',on);const sec=$(b.dataset.jump);if(sec)sec.hidden=!on})}
+function tabsInit(root,keep){const bs=[...root.querySelectorAll('.gnav [data-jump]')];if(!bs.length)return;showTab(root,keep&&bs.some(b=>b.dataset.jump===keep)?keep:bs[0].dataset.jump)}
+async function addO(id){const t=OTR.find(x=>x.id===id);if(!t)return;const {id:_,sira,tur,bolge,_c,...rest}=t;const body={...JSON.parse(JSON.stringify(rest)),status:'fikir',oneriId:id,start:''};const ok=await save(null,body);if(ok){renderO();state('plana eklendi')}}
+addEventListener('hashchange',()=>{route();scrollTo(0,0)});
+function select(id){sel=id||null;render();if(id)document.querySelector('.mapbox').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})}
+document.addEventListener('click',ev=>{
+  const j=ev.target.closest('[data-jump]');if(j){const root=j.closest('main');showTab(root,j.dataset.jump);const nav=j.closest('.gnav');if(nav&&nav.getBoundingClientRect().top<0)nav.scrollIntoView({block:'start'});return}
+  const evb=ev.target.closest('[data-ev]');if(evb){evInfo(evb.dataset.ev);return}
+  const ad=ev.target.closest('[data-addo]');if(ad){addO(ad.dataset.addo);return}
+  const os=ev.target.closest('[data-os]');if(os){osel=os.dataset.os||null;renderO();if(osel)document.querySelector('#sv .mapbox').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});return}
+  const of=ev.target.closest('[data-of]');if(of){ofilt=of.dataset.of;if(osel&&!oVis().some(t=>t.id===osel))osel=null;renderO();return}
+  const gg=ev.target.closest('[data-g]');if(gg){location.hash='rehber-'+gg.dataset.g;return}
+  const s=ev.target.closest('[data-s]');if(s){const id=s.dataset.s;select(s.classList.contains('chip')?id:id);return}
+  const e=ev.target.closest('[data-edit]');if(e){openEd(trips.find(t=>t.id===e.dataset.edit));return}
+  const f=ev.target.closest('[data-f]');if(f){filt=f.dataset.f;document.querySelectorAll('#seg button').forEach(b=>b.setAttribute('aria-pressed',b===f));if(sel&&!visible().some(t=>t.id===sel))sel=null;render()}
+});
+
+/* editor */
+let eStops=[],eCol=COLORS[0],delArm=false;
+$('eBack').innerHTML=Object.entries(MODES).map(([k,[l]])=>`<option value="${k}">${l}</option>`).join('')+'<option value="yok">Dönmüyorum (başka geziye bağlanıyor)</option>';
+function swatches(){$('eColor').innerHTML=COLORS.map(c=>`<button type="button" data-c="${c}" style="background:${c}" aria-label="Renk ${c}" aria-pressed="${c===eCol}"></button>`).join('')}
+$('eColor').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b){eCol=b.dataset.c;swatches()}});
+function stopRows(){
+  $('eStops').innerHTML=eStops.map((s,i)=>`<div class="stop" data-i="${i}"><input class="in city" list="cities" data-k="city" value="${esc(s.city)}" placeholder="Şehir" aria-label="Durak ${i+1} şehir"><input class="in" type="number" min="0" step="1" data-k="nights" value="${esc(s.nights)}" aria-label="Gece" inputmode="numeric"><select class="in" data-k="mode" aria-label="Ulaşım">${Object.entries(MODES).map(([k,[l]])=>`<option value="${k}"${s.mode===k?' selected':''}>${l}</option>`).join('')}</select><input class="in" type="number" min="0" step="1" data-k="cost" value="${esc(s.cost)}" placeholder="€" aria-label="Tahmini € (ulaşım + konaklama)" inputmode="numeric"><button type="button" class="x" data-rm="${i}" aria-label="Durağı sil">×</button>${s.city&&!look(s.city)?`<div class="ll"><span>Konum bulunamadı:</span><input class="in" data-k="lat" value="${esc(s.lat)}" placeholder="Enlem (örn. 50.85)" inputmode="decimal"><input class="in" data-k="lon" value="${esc(s.lon)}" placeholder="Boylam (örn. 4.35)" inputmode="decimal"></div>`:''}</div>`).join('');
+}
+$('eStops').addEventListener('input',e=>{const r=e.target.closest('.stop'),k=e.target.dataset.k;if(r&&k)eStops[+r.dataset.i][k]=e.target.value});
+$('eStops').addEventListener('change',e=>{if(e.target.dataset.k==='city'){const s=eStops[+e.target.closest('.stop').dataset.i];const c=look(s.city);if(c){s.city=c[0];s.lat='';s.lon=''}stopRows()}});
+$('eStops').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(b){eStops.splice(+b.dataset.rm,1);stopRows()}});
+$('eAddStop').onclick=()=>{eStops.push({city:'',nights:1,mode:eStops.length?'tren':'tren',cost:''});stopRows();const ins=$('eStops').querySelectorAll('.city');ins[ins.length-1].focus()};
+function openEd(t){
+  editing=t||null;delArm=false;$('eErr').textContent='';
+  $('edT').textContent=t?'Geziyi düzenle':'Yeni gezi';
+  $('eName').value=t?.name||'';$('eStart').value=t?.start||'';$('eStatus').value=t?.status||'fikir';
+  $('eBack').value=t?.back||'tren';$('eBackCost').value=t?.backCost??'';$('eNotes').value=t?.notes||'';
+  eCol=t?(COLORS.includes(t.color)?t.color:sorted().find(x=>x.id===t.id)?._c):COLORS[trips.length%COLORS.length];
+  eStops=t?stops(t).map(s=>({city:s.city,nights:s.nights??1,mode:s.mode||'tren',cost:s.cost??'',lat:s.lat??'',lon:s.lon??''})):[{city:'',nights:2,mode:'tren',cost:''}];
+  $('eDel').hidden=!t;$('eDel').textContent='Sil';
+  swatches();stopRows();$('ov').classList.add('open');$('eName').focus();
+}
+const closeEd=()=>{$('ov').classList.remove('open');editing=null};
+$('eCancel').onclick=closeEd;$('ov').addEventListener('click',e=>{if(e.target===$('ov'))closeEd()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('ov').classList.contains('open'))closeEd()});
+$('add').onclick=()=>openEd(null);
+$('eDel').onclick=async()=>{if(!editing)return;if(!delArm){delArm=true;$('eDel').textContent='Emin misin? Tekrar bas';return}const id=editing.id;closeEd();await remove(id)};
+$('ed').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const name=$('eName').value.trim(),ss=eStops.filter(s=>s.city.trim()).map(s=>{const o={city:s.city.trim(),nights:num(s.nights),mode:s.mode,cost:num(s.cost)};if(!look(o.city)&&s.lat!==''&&s.lon!==''&&isFinite(+s.lat)&&isFinite(+s.lon)){o.lat=+s.lat;o.lon=+s.lon}return o});
+  if(!name){$('eErr').textContent='Geziye bir ad ver.';$('eName').focus();return}
+  if(!ss.length){$('eErr').textContent='En az bir durak ekle.';return}
+  const body={name,start:$('eStart').value||'',status:$('eStatus').value,color:eCol,stops:ss,back:$('eBack').value,backCost:num($('eBackCost').value),notes:$('eNotes').value.trim()};
+  $('eSave').disabled=true;
+  const ok=await save(editing?.id,body);
+  $('eSave').disabled=false;
+  if(ok)closeEd();else $('eErr').textContent='Kaydedilemedi. Biraz sonra tekrar dene.';
+});
+
+/* storage */
+const state=t=>{$('state').textContent=t?'· '+t:''};
+async function save(id,body){
+  if(!col){const t={id:id||'l'+Date.now(),...body};trips=trips.filter(x=>x.id!==t.id).concat(t);render();return true}
+  try{const ref=id?col.doc(id):col.doc();await ref.set(body);if(!id)sel=ref.id;return true}catch(err){if(err&&err.code==='quota_exceeded')state('depolama dolu');return false}
+}
+async function remove(id){
+  if(sel===id)sel=null;
+  if(!col){trips=trips.filter(t=>t.id!==id);render();return}
+  try{await col.doc(id).delete()}catch{state('silinemedi, tekrar dene')}
+}
+render();route();
+(async()=>{
+  let db=null;try{db=await claude.use('db')}catch{}
+  if(!db){state('bu görünümde kayıt yok, değişiklikler sayfayla kaybolur');return}
+  col=db.collection('trips');
+  db.collection('oneriler').onSnapshot(snap=>{OTR=snap.docs.filter(d=>d.exists).map(d=>({...JSON.parse(JSON.stringify(d.data()||{})),id:d.id}));if(!$('sv').hidden)renderO()},()=>{});
+  db.doc('takvim/2027').onSnapshot(d=>{TK=d.exists?JSON.parse(JSON.stringify(d.data())):null;render()},()=>{});
+  db.doc('fransizca/temel').onSnapshot(d=>{FR=d.exists?JSON.parse(JSON.stringify(d.data())):null;$('fv').dataset.built='';if(!$('fv').hidden)fransizca()},()=>{});
+  db.doc('paris/yasam').onSnapshot(d=>{YS=d.exists?JSON.parse(JSON.stringify(d.data())):null;if(!$('yv').hidden)yasam()},()=>{});
+  pRef=db.doc('paris/butce');pRef.onSnapshot(d=>{if(!pBusy||!PB){PB=d.exists?JSON.parse(JSON.stringify(d.data())):null;if(!$('pv').hidden)paris()}},()=>{});
+  db.collection('guides').onSnapshot(snap=>{GUIDES=new Map(snap.docs.filter(d=>d.exists).map(d=>[d.id,{...JSON.parse(JSON.stringify(d.data()||{})),_id:d.id}]));gLoaded=true;render();if(!$('gv').hidden)route()},()=>{gLoaded=true;render()});
+  const tm=setTimeout(()=>state('veriye ulaşılamıyor, bağlantıyı kontrol et'),10000);
+  col.onSnapshot(snap=>{trips=snap.docs.filter(d=>d.exists).map(d=>({...JSON.parse(JSON.stringify(d.data()||{})),id:d.id}));if(!$('sv').hidden)renderO();if(!snap.metadata.fromCache){clearTimeout(tm);state(snap.metadata.hasPendingWrites?'kaydediliyor…':'kayıtlı')}render()},err=>{clearTimeout(tm);state(err&&err.code==='revoked'?'erişim kapandı':'bağlantı koptu, sayfayı yeniden aç');});
+})();
+}
+</script>
+</body>
+</html>
